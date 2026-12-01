@@ -1,0 +1,55 @@
+# ---------------------------------------------------------------- segredos e configuração local
+.env
+.env.*
+!.env.example
+app/circuits/build/zkpaas.json
+
+# ---------------------------------------------------------------- dados de execução (bancos, logs, implantação)
+app/dados/
+*.db
+*.db-wal
+*.db-shm
+
+# ---------------------------------------------------------------- artefatos reproduzíveis
+# circuito: make circuito (ou scripts/zkpaas_deploy.py); ptau baixado da PSE
+app/circuits/build/
+# contratos: forge build
+app/contracts/out/
+app/contracts/cache/
+app/contracts/broadcast/
+
+# ---------------------------------------------------------------- dependências
+.venv/
+node_modules/
+
+# ---------------------------------------------------------------- Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# ---------------------------------------------------------------- LaTeX (os PDFs finais são versionados)
+*.aux
+*.log
+*.out
+*.toc
+*.nav
+*.snm
+*.vrb
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+
+# ---------------------------------------------------------------- editores e sistema
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# Resultados de experimentos (app/experimentos/resultados/) são versionados:
+# resumo.md, resumo.json e por_semente.csv sustentam os números da tese.
