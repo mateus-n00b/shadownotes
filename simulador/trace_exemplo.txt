@@ -1,0 +1,104 @@
+  Contrato       emissor did:sov:sbrc2026 registrado pela governança
+  Ledger Indy    credential definition publicada: did:sov:sbrc2026:3:CL:ReputacaoEvento
+  Ledger Indy    credential definition publicada: did:sov:sbrc2026:3:CL:ReputacaoCifrada
+
+== Credenciamento no SBRC 2026 (decaimento λ=16.1% ao dia)
+  Ana            credenciado: JWT de uso único atrelado a did:sov:f65b9ebd123f…; grupo informado
+  Carlos         credenciado: JWT de uso único atrelado a did:sov:215f69aced46…; grupo cego
+  Balcão         38 figurantes credenciados; Γ0 de Ana e Carlos fixados (380 e 410) para a conferência
+
+== T1 (sessão S1, trabalho 1)
+  Coordenador    S1: janela S1/J0 aberta (abertura de T1); 4 nonces de 30–60 s em 120 s
+  Ana            leu o QR de S1/J0 em t=71s (b_i=233391c904…)
+  Carlos         leu o QR de S1/J0 em t=55s (b_i=233391c904…)
+  Ana            publicou pergunta como anon-160f
+  Carlos         votou em anon-48c3
+  Ana            votou em anon-3c30
+  Coordenador    T1: Top 3 projetado: anon-160f (16 votos), anon-48c3 (6 votos), anon-f234 (4 votos)
+
+== T2 (sessão S1, trabalho 2)
+  F36, F37       leem o QR da troca (encerram T1) e saem da sessão
+  Coordenador    S1: janela S1/J1 aberta (encerramento de T1, abertura de T2); 3 nonces de 30–60 s em 120 s
+  Ana            leu o QR de S1/J1 em t=862s (b_i=08f1412ec8…)
+  Carlos         leu o QR de S1/J1 em t=879s (b_i=08f1412ec8…)
+  Coordenador    T1 encerrada; servidor aplicou a regra (β=40 presentes)
+  Carlos         publicou nota como anon-a1aa
+  Ana            votou em anon-866f
+  Carlos         votou em anon-866f
+  Coordenador    T2: Top 3 projetado: nenhuma pergunta
+
+== T3 (sessão S1, trabalho 3)
+  Carlos         lê o QR da troca (encerra T2) e sai da sessão; não lê mais nenhum QR
+  Coordenador    S1: janela S1/J2 aberta (encerramento de T2, abertura de T3); 3 nonces de 30–60 s em 120 s
+  Ana            leu o QR de S1/J2 em t=1751s (b_i=02fd78078b…)
+  Carlos         leu o QR de S1/J2 em t=1760s (b_i=02fd78078b…)
+  Coordenador    T2 encerrada; servidor aplicou a regra (β=38 presentes)
+  Ana            publicou nota como anon-160f
+  Ana            votou em anon-bba7
+  Coordenador    T3: Top 3 projetado: nenhuma pergunta
+
+== T4 (sessão S1, trabalho 4)
+  Coordenador    S1: janela S1/J3 aberta (encerramento de T3, abertura de T4); 3 nonces de 30–60 s em 120 s
+  Ana            leu o QR de S1/J3 em t=2622s (b_i=221f78f89b…)
+  Coordenador    T3 encerrada; servidor aplicou a regra (β=30 presentes)
+  Ana            votou em anon-6331
+  Coordenador    T4: Top 3 projetado: nenhuma pergunta
+
+== Encerramento da sessão S1
+  Coordenador    S1: janela S1/J4 aberta (encerramento de T4); 3 nonces de 30–60 s em 120 s
+  Ana            leu o QR de S1/J4 em t=3400s (b_i=034a277079…)
+  Coordenador    T4 encerrada; servidor aplicou a regra (β=28 presentes)
+
+== Virada de dia
+  Servidor       virada para o dia 2: decaimento proporcional em todas as contas
+  Ana            tela do PWA: escore=393, rótulo=boa
+  Carlos         tela do PWA: rótulo=boa (cego: sem número)
+
+== Conferência com a tabela da proposta
+  Ana            T1=436  T2=442  T3=463  T4=469  dia 2=393   ✓ confere
+  Carlos         T1=416  T2=429  T3=429  T4=429  dia 2=359   ✓ confere
+
+== Encerramento do evento: âncora no contrato e credenciais
+  Contrato       raiz de SBRC 2026 publicada: 0af2e78609… (40 folhas)
+  Servidor       aberturas (Γ, s, caminho) entregues em privado a 40 contas
+  Ana            recebeu (Γ=393, s, caminho), credencial ReputacaoEvento e 2 credenciais cifradas de uso único
+  Carlos         recebeu (Γ=359, s, caminho), credencial ReputacaoEvento e 1 credencial cifrada de uso único
+  Carlos         agora vê o próprio escore: 359
+  Servidor       46 credenciais emitidas; 6 textos cifrados sob a chave da Federação SBC (Γ cifrado pelo servidor, que já o conhece)
+
+== Exportação: Ana leva a reputação para um aparelho novo
+  Ana            exportou um pacote cifrado de 2450 bytes (segredo, credenciais, abertura e 2 textos cifrados)
+  Ana            importação com senha errada recusada: senha incorreta ou pacote corrompido
+  Ana            importou no aparelho novo; os usos abaixo partem dele
+
+== Uso 1: predicado AnonCreds para um agente de outra instituição
+  Agente UFBA    Ana: aceita: reputação ≥ 300 em SBRC 2026
+  Agente UFBA    Carlos: aceita: reputação ≥ 300 em SBRC 2026
+  Agente UFBA    Ana: prova de intervalo [350, 400) → aceita: 350 ≤ reputação < 400 (valor não revelado)
+  Agente UFBA    Carlos: prova de intervalo [400, 500) → fora da faixa [400, 500)
+
+== Uso 2: prova Groth16 verificada por contrato de outro evento
+  Contrato SBSeg Ana: prova aceita (Γ ≥ 350 no SBRC 2026, sem revelar a folha)
+  Contrato SBSeg Carlos: prova aceita (Γ ≥ 350 no SBRC 2026, sem revelar a folha)
+
+== Uso 3: reputação cifrada importada pelo SBSeg 2027 (votos ponderados)
+  SBSeg 2027     sbseg-ana: hash e98181c613… confere; reputação importada sem ser vista
+  SBSeg 2027     sbseg-carlos: hash c94b77b471… confere; reputação importada sem ser vista
+  SBSeg 2027     sbseg-f00: hash 43a1f21077… confere; reputação importada sem ser vista
+  SBSeg 2027     sbseg-f01: hash 4d313012f4… confere; reputação importada sem ser vista
+  SBSeg 2027     sbseg-f02: hash 60410ebf81… confere; reputação importada sem ser vista
+  SBSeg 2027     item X: placar ponderado decifrado por 3 de 5 membros = 1410 (✓ igual à soma das reputações)
+  SBSeg 2027     item Y: agregado com 1 votante(s): abaixo do mínimo de 3, não é decifrado
+
+== Ana usa o segundo texto cifrado no WRNP 2027
+  WRNP 2027      wrnp-ana: hash a86d3d88f3… confere; reputação importada sem ser vista
+  Ana            hash usado no WRNP difere do usado no SBSeg: ✓ (os dois eventos não conseguem ligá-la pelo hash)
+
+== Custos (emulados)
+  Presença       5 janelas de verificação; 0 mudanças de sala; leituras recusadas: nenhuma
+  Contrato       4 transações; 2 verificações de predicado
+  Groth16        Predicado: 2 provas
+  AnonCreds      46 credenciais emitidas; 10 apresentações
+  FHE            6 textos cifrados (~32 KiB cada); 1 decifrações em limiar
+
+RESULTADO: todas as conferências passaram

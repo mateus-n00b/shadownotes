@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShadowNotes</title>
+<link rel="stylesheet" href="/static/estilo.css">
+</head>
+<body>
+<header><h1>ShadowNotes</h1><span id="cab-conta" class="suave"></span></header>
+<main>
+  <div id="sem-sessao" class="cartao oculto">
+    <h2>Entre pela sua carteira</h2>
+    <p>Abra a carteira e use <b>Abrir portal do evento</b>. O portal não usa senha: a carteira assina um desafio com o seu DID e gera um link de uso único.</p>
+    <p class="suave">Ainda não se credenciou? <a href="/inscricao">Inscrição</a>.</p>
+  </div>
+
+  <div id="conta" class="cartao oculto">
+    <div class="linha">
+      <div><h2>Sua reputação</h2>
+        <div id="rep" class="grande"></div>
+        <div id="rep-info" class="suave"></div></div>
+      <div id="cifrar-box"><label><input type="checkbox" id="cifrar" style="width:auto"> Receber textos cifrados da federação no encerramento</label></div>
+    </div>
+  </div>
+
+  <div id="leitura" class="cartao oculto">
+    <h2>Presença</h2>
+    <p class="suave">Leia o QR do telão com a câmera do celular (abre este portal) ou digite o código curto exibido abaixo dele.</p>
+    <div class="linha"><input id="codigo" maxlength="8" placeholder="código (ex.: QYJJ3H)" autocapitalize="characters"><button id="ler">Registrar</button></div>
+    <div id="leitura-msg"></div>
+  </div>
+
+  <div id="programacao"></div>
+
+  <div id="apresentacao" class="cartao oculto">
+    <div class="linha"><h2 id="ap-titulo"></h2><button class="secundario" id="voltar">Voltar</button></div>
+    <div id="ap-estado" class="suave"></div>
+    <div id="ap-publicar">
+      <label>Nota ou pergunta (anônima)</label>
+      <textarea id="texto" maxlength="500"></textarea>
+      <div class="linha"><select id="tipo"><option value="pergunta">Pergunta</option><option value="nota">Nota</option></select>
+        <button id="publicar">Publicar</button></div>
+    </div>
+    <div id="ap-msg"></div>
+    <div id="itens"></div>
+  </div>
+</main>
+<script src="/static/comum.js"></script>
+<script>
+let eu = null, atual = null;
+
+async function carregarEu() {
+  try { eu = await api("GET", "/api/eu"); } catch (e) { eu = null; }
+  $("#sem-sessao").classList.toggle("oculto", !!eu);
+  $("#conta").classList.toggle("oculto", !eu);
+  $("#leitura").classList.toggle("oculto", !eu || eu.fase !== "andamento");
+  if (!eu) return;
+  $("#cab-conta").textContent = `conta ${eu.cid} · dia ${eu.dia}${eu.sessao_corrente ? " · sessão " + eu.sessao_corrente : ""}`;
+  $("#rep").textContent = eu.reputacao ?? (eu.rotulo === "boa" ? "boa" : "ruim");
+  $("#rep-info").textContent = eu.reputacao === null
+    ? "Seu grupo vê apenas o rótulo (boa/ruim) durante o evento."
+    : `Rótulo: ${eu.rotulo}. Escala 0–1000.`;
+  $("#cifrar").checked = eu.cifrar;
+  $("#cifrar-box").classList.toggle("oculto", !["inscricao", "andamento"].includes(eu.fase));
+}
+
+async function carregarProgramacao() {
+  const p = await api("GET", "/api/programacao");
+  $("#programacao").innerHTML = p.sessoes.map((s) => `
+    <div class="cartao"><h2>${esc(s.id)} · ${esc(s.nome)} <span class="suave">(${esc(s.sala)}, dia ${s.dia})</span>
+      ${s.janela_aberta ? '<span class="etiqueta alerta">QR no telão</span>' : ""}</h2>
+      ${s.apresentacoes.map((a) => `<div class="item linha"><div>${a.ordem}. ${esc(a.titulo)}
+        <span class="etiqueta ${a.estado === "aberta" ? "ok" : ""}">${esc(a.estado)}</span></div>
+        <button class="secundario" onclick="abrir('${a.id}')">Abrir</button></div>`).join("")}
+    </div>`).join("") || '<div class="cartao suave">Programação ainda não publicada.</div>';
+}
+
+async function abrir(pid) {
+  atual = pid;
+  $("#programacao").classList.add("oculto");
+  $("#apresentacao").classList.remove("oculto");
+  await carregarApresentacao();
+}
+
+async function carregarApresentacao() {
+  if (!atual) return;
+  const a = await api("GET", `/api/apresentacoes/${atual}`);
+  $("#ap-titulo").textContent = `${a.id} · ${a.titulo}`;
+  const pres = a.janelas_lidas >= 2 ? "presença confirmada (2 janelas)" : a.leu ? `${a.janelas_lidas} janela lida nesta estadia` : "sem leitura do QR";
+  $("#ap-estado").textContent = `Estado: ${a.estado}${eu ? " · " + pres : ""}${a.resumo ? ` · ${a.resumo.presentes} presentes` : ""}`;
+  $("#ap-publicar").classList.toggle("oculto", !(eu && a.estado === "aberta"));
+  const podeVotar = eu && ["aberta", "perguntas"].includes(a.estado);
+  $("#itens").innerHTML = a.itens.map((i) => `
+    <div class="item ${i.top ? "top" : ""}">
+      <div><span class="etiqueta">${i.tipo}</span> ${i.top ? '<span class="etiqueta alerta">Top N</span>' : ""}
+        <b>${esc(i.pseudonimo)}</b> <span class="suave">${i.votos} voto(s)</span></div>
+      <div>${esc(i.texto)}</div>
+      ${podeVotar && !i.meu && !i.avaliei ? `<div class="linha" style="margin-top:6px">
+        <button onclick="avaliar('${i.id}','voto')">Votar</button>
+        <button class="secundario" onclick="avaliar('${i.id}','sinalizar')">Sinalizar</button></div>` : ""}
+      ${i.avaliei ? '<div class="suave">você avaliou</div>' : ""}
+    </div>`).join("") || '<p class="suave">Nenhuma nota ou pergunta ainda.</p>';
+}
+
+async function avaliar(id, sinal) {
+  try { await api("POST", `/api/itens/${id}/avaliacoes`, { sinal }); aviso($("#ap-msg"), ""); }
+  catch (e) { aviso($("#ap-msg"), e.message, "erro"); }
+  carregarApresentacao();
+}
+
+$("#publicar").onclick = async () => {
+  try {
+    await api("POST", `/api/apresentacoes/${atual}/itens`, { tipo: $("#tipo").value, texto: $("#texto").value });
+    $("#texto").value = ""; aviso($("#ap-msg"), "Publicado anonimamente.");
+  } catch (e) { aviso($("#ap-msg"), e.message, "erro"); }
+  carregarApresentacao();
+};
+$("#voltar").onclick = () => { atual = null; $("#apresentacao").classList.add("oculto"); $("#programacao").classList.remove("oculto"); };
+$("#cifrar").onchange = async (ev) => { await api("POST", "/api/eu/cifrar", { cifrar: ev.target.checked }); };
+
+async function ler(corpo) {
+  try {
+    const r = await api("POST", "/api/leituras", corpo);
+    const alvos = r.alvos.map((a) => `${a.apresentacao} (${a.papel}: ${a.janelas_lidas} janela(s))`).join(", ");
+    aviso($("#leitura-msg"), r.repetida ? "Este QR já estava registrado." : `Leitura registrada na sessão ${r.sessao}: ${alvos}.`);
+  } catch (e) {
+    if (e.dados && e.dados.erro === "sem_confirmacao" && confirm(e.message)) return ler({ ...corpo, confirmar_mudanca: true });
+    aviso($("#leitura-msg"), e.message, "erro");
+  }
+  carregarEu();
+}
+$("#ler").onclick = () => ler({ codigo: $("#codigo").value });
+
+async function ciclo() { await carregarEu(); await carregarProgramacao(); if (atual) await carregarApresentacao(); }
+ciclo();
+setInterval(() => { if (!document.hidden) ciclo(); }, 5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{3em}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\title{\textbf{ShadowNotes}: anotações colaborativas com reputação privada\\[2pt]
+\large Proposta de ferramenta para o Salão de Ferramentas do SBRC}
+\author{Antonio Mateus de Sousa\\\small PGCOMP/UFBA}
+\date{Novembro de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Objetivo}
+
+Demonstrar, com uma aplicação prática e interativa, a viabilidade da \textbf{Instância~A} (reputação anônima verificável) da arquitetura de seis camadas proposta na tese. O escore de cada participante é atualizado de forma verificável, e a terceiros se prova apenas um predicado sobre ele (reputação \textbf{boa}, isto é, $\Gamma \geq \tau$), sem revelar o valor. Para tornar o cenário mais exigente, metade dos participantes conhece o próprio escore e a outra metade não.
+
+A ferramenta combina dois sistemas já existentes:
+\begin{itemize}
+  \item o \textbf{bbyor}, implementação de referência do ShadowRep (desafios PoE-FHE, provas Groth16, agentes ACA-Py);
+  \item o \textbf{AnonimizAE zkPaaS}, compilador online de circuitos e provas ZKP sob demanda.
+\end{itemize}
+A esses dois se soma uma aplicação web progressiva (PWA) usada pelos participantes do evento. A submissão ao Salão de Ferramentas exige o código-fonte e um artigo de oito páginas. Este documento descreve apenas a proposta.
+
+\paragraph{Premissa.} A camada de ancoragem (Camada~1) é tratada como um \textbf{serviço confiável}, seja um servidor ou um serviço descentralizado considerado seguro. Ele guarda \textit{commitments} e resultados e verifica provas, sem vazar vínculos entre identidades e rodadas. Como garantir isso (blockchain, log de transparência etc.) está fora do escopo desta demonstração.
+
+\section{A aplicação}
+
+O ShadowNotes é uma rede social do próprio evento. Os participantes presentes a uma apresentação de artigo escrevem anotações sobre ela. As anotações são agregadas por apresentação, e os demais presentes votam nas que consideram melhores. Os votos recebidos aumentam a reputação do autor, com as seguintes propriedades:
+\begin{itemize}
+  \item somente quem \textbf{comprovadamente esteve na sala} pode anotar e votar;
+  \item cada presente vota \textbf{uma única vez} por anotação, e \textbf{ninguém sabe quem votou} em quê;
+  \item o escore exato nunca é público; para o público existe apenas um \textbf{rótulo binário}: reputação \textbf{boa} ($\Gamma \geq \tau$) ou \textbf{ruim} ($\Gamma < \tau$), provado em conhecimento zero;
+  \item no encerramento, quem tem reputação boa pode \textbf{escolher} se revelar para receber um prêmio.
+\end{itemize}
+
+O rótulo binário substitui faixas graduadas. Ele vaza um único bit, simplifica o circuito (uma comparação com um limiar fixo) e basta para as decisões da aplicação: peso de voto e elegibilidade ao prêmio. Como subproduto, as anotações mais votadas de cada apresentação formam um resumo coletivo do evento.
+
+\section{Dois grupos: informados e cegos}
+
+No credenciamento, cada participante é sorteado, com probabilidade $1/2$, para um de dois grupos:
+\begin{itemize}
+  \item \textbf{Informados (custódia própria).} O aparelho guarda a abertura $(\Gamma, s)$ do \textit{commitment} de escore. O participante vê o próprio escore e o próprio rótulo e gera, ele mesmo, as provas de transição e de rótulo.
+  \item \textbf{Cegos (custódia delegada).} A abertura fica sob custódia do serviço confiável. O participante anota, vota e acumula reputação normalmente, mas não vê o escore nem o rótulo até o encerramento. O serviço gera a prova de transição e, quando um verificador pede o rótulo, prova-o diretamente a esse verificador.
+\end{itemize}
+O grupo de cada participante não aparece no pseudônimo nem nas anotações, para não influenciar os votantes. Para que um cego não reconstrua o escore a partir dos votos recebidos, o PWA mostra durante o evento apenas a \textbf{ordenação} das anotações, e as contagens exatas são publicadas no encerramento, quando todos os cegos recebem seus escores. O sorteio é explicado no credenciamento, e a participação é consentida.
+
+O cenário serve a três propósitos:
+\begin{enumerate}
+  \item \textbf{Pergunta experimental.} Conhecer a própria reputação muda o comportamento? Os grupos são comparados em anotações por participante, votos recebidos, sinalizações de abuso e atividade perto do limiar $\tau$.
+  \item \textbf{Ataque \textit{on-off}.} Nos experimentos do ShadowRep, os nós \textit{on-off} deixavam de cooperar ao atingir $\Gamma \geq 0{,}6$, uma estratégia que exige conhecer o escore. Um participante cego não consegue escolher o momento da defecção. O cenário verifica, com pessoas, se ocultar o escore do próprio titular reduz o comportamento estratégico.
+  \item \textbf{Arquitetura.} A Instância~A funciona tanto com custódia própria quanto delegada. Os circuitos são os mesmos; muda apenas quem guarda a abertura e gera as provas.
+\end{enumerate}
+
+\section{Fluxo}
+
+\subsection{Credenciamento}
+O PWA gera no aparelho o segredo de identidade do participante e registra no serviço apenas o \textit{identity commitment} correspondente. Os artefatos dos circuitos (\texttt{.wasm} e \texttt{.zkey}) são baixados do zkPaaS e guardados no aparelho, para não depender do Wi-Fi da sala. Cada participante recebe também um agente (ACA-Py e nó bbyor) no servidor, responsável pelas operações FHE.
+
+\subsection{Prova de presença com QR rotativo}
+
+Cada apresentação corresponde a uma sessão do protocolo bbyor, conduzida por um \textbf{nó da sessão} (papel de servidor no bbyor):
+\begin{enumerate}
+  \item No início da apresentação, o nó da sessão sorteia $x$, cifra-o com BFV ($ct$) e o disponibiliza na rede do evento. O texto cifrado tem cerca de 385~KiB e é baixado \textbf{uma vez por apresentação}.
+  \item O projetor exibe um QR com \texttt{\{apresentação, $b_i$, endereço da sessão\}}. O nonce $b_i$ é \textbf{trocado em intervalos de duração aleatória} (por exemplo, entre 30 e 60~s), a exemplo dos prazos sorteados no bbyor. A cada troca, o nó da sessão registra no serviço $h_i = \mathrm{Poseidon}(r_i, b_i)$, com $r_i = H(ct \boxplus b_i)$.
+  \item O PWA lê o QR e repassa $b_i$ ao agente do participante. O agente calcula $r_i = H(\mathrm{EvalAdd}(ct, b_i))$ com OpenFHE (cerca de 19~ms; é o mesmo \texttt{FheScheme.respond} do bbyor) e devolve $r_i$ ao aparelho.
+  \item O PWA gera \textbf{no próprio aparelho} (snarkjs) uma prova Groth16 de que conhece $r_i$ tal que $\mathrm{Poseidon}(r_i, b_i) = h_i$, amarrada ao seu \textit{identity commitment}.
+  \item O serviço aceita a prova somente dentro da janela de exibição de $b_i$ (com pequena tolerância) e inclui o participante na lista de presentes da apresentação.
+\end{enumerate}
+
+Manter $ct$ fixo por apresentação e rotacionar apenas o nonce evita multiplicar o tráfego. Os intervalos aleatórios dificultam repassar uma foto do QR a quem está fora da sala, porque o nonce expira em momento imprevisível. A política pode exigir provas em duas ou mais rotações distintas, separadas no tempo, para caracterizar permanência na sala, e não apenas passagem.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=3pt, align=center, minimum height=1.25cm, text width=3.1cm, font=\small},
+  arr/.style={-{Latex[length=2mm]}, thick},
+  lbl/.style={font=\scriptsize, align=center}]
+\node[box, fill=blue!6]   (tela)   {Projetor\\QR com $b_i$ rotativo};
+\node[box, fill=green!8, right=2.3cm of tela] (pwa) {PWA (celular)\\segredos e provas ZK};
+\node[box, fill=orange!10, right=2.3cm of pwa] (agente) {Agente do participante\\OpenFHE (EvalAdd)};
+\node[box, fill=gray!10, below=1.6cm of tela] (sessao) {Nó da sessão\\(bbyor)\\gera $ct$, $b_i$ e $h_i$};
+\node[box, fill=gray!10, below=1.6cm of pwa] (servico) {Serviço confiável\\(Camada 1)};
+\node[box, fill=purple!8, below=1.6cm of agente] (zk) {zkPaaS\\circuitos e chaves};
+\draw[arr] (sessao) -- node[lbl, left]{$b_i$} (tela);
+\draw[arr] (tela) -- node[lbl, above]{leitura do QR} (pwa);
+\draw[arr] ([yshift=5pt]pwa.east) -- node[lbl, above]{$b_i$} ([yshift=5pt]agente.west);
+\draw[arr] ([yshift=-5pt]agente.west) -- node[lbl, below]{$r_i$} ([yshift=-5pt]pwa.east);
+\draw[arr] (sessao) -- node[lbl, above]{$h_i$} (servico);
+\draw[arr] (pwa) -- node[lbl, right]{provas} (servico);
+\draw[arr] (zk) -- node[lbl, above]{chave de\\verificação} (servico);
+\draw[arr] (zk.north west) -- node[lbl, above, sloped]{wasm/zkey} (pwa.south east);
+\draw[arr] (sessao.south) -- ++(0,-0.5) -| node[lbl, below, pos=0.25]{$ct$ (uma vez por apresentação)} ([xshift=0.5cm]zk.east) |- (agente.east);
+\end{tikzpicture}
+\caption{Componentes envolvidos na prova de presença.}
+\end{figure}
+
+\subsection{Anotações e votos}
+Os presentes publicam anotações sob um pseudônimo válido apenas naquela sessão, de modo que observadores externos não conseguem ligar as anotações de uma mesma pessoa em sessões diferentes. Cada voto carrega uma prova de pertencimento à árvore de Merkle dos presentes e um \textit{nullifier} por anotação, no estilo do Semaphore. Isso garante um voto por presente sem revelar o votante.
+
+\subsection{Atualização e divulgação do escore}
+O escore é comprometido no serviço como $C_t = \mathrm{Poseidon}(\Gamma_t, s_t)$. Ao fim de cada apresentação, o serviço registra o resultado de cada anotação ($\alpha$ votos sobre $\beta$ presentes). Quem guarda a abertura (o aparelho, para informados; o serviço, para cegos) gera uma prova de transição de que $C_{t+1}$ abre para $\Gamma_{t+1} = \mathrm{update}(\Gamma_t, \alpha, \beta)$. A transição só é aceita com o resultado registrado pelo serviço, o que impede omitir ou inventar resultados. Para mostrar reputação boa, prova-se que o \textit{commitment} vigente abre para $\Gamma \geq \tau$. A reputação ruim não precisa de prova: é simplesmente a ausência da prova de reputação boa.
+
+\section{Regra de reputação}
+
+A regra mantém a assimetria do ShadowRep, adaptada a votos:
+\begin{itemize}
+  \item \textbf{Recompensa:} $\Gamma \leftarrow \min(1, \Gamma + \delta\cdot\alpha/\beta)$, proporcional à aprovação e normalizada pelo tamanho da plateia.
+  \item \textbf{Penalidade:} $\Gamma \leftarrow \rho\,\Gamma$ somente quando a anotação é sinalizada como abusiva (spam, ofensa) por pelo menos $2/3$ dos que a avaliaram.
+  \item \textbf{Sem punição por omissão:} anotar é voluntário.
+  \item \textbf{Opcional:} votos de quem prova reputação boa têm peso maior.
+\end{itemize}
+Os parâmetros ($\Gamma_0$, $\delta$, $\rho$, $\tau$, quórum) são definidos pela organização do evento. Eles ficam fixados no circuito de transição, o que torna a política de governança explícita e auditável.
+
+\section{Mapeamento na arquitetura}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.3cm}L@{}}
+\toprule
+\textbf{Camada} & \textbf{No ShadowNotes}\\
+\midrule
+1. Ancoragem & Serviço confiável: \textit{commitments} de escore, \textit{nullifiers}, listas de presença e resultados por anotação\\
+2. Identidade e atestação & Agentes ACA-Py e DIDs; \textit{identity commitment} do participante; pseudônimos por sessão\\
+3. Computação confidencial & PoE-FHE do bbyor como prova de presença (BFV, EvalAdd)\\
+4. Governança & Regra de votos com recompensa proporcional e penalidade por quórum; limiar $\tau$ do rótulo; sorteio dos grupos\\
+5. Divulgação verificável & Circuitos de presença, voto anônimo, transição e rótulo, compilados e publicados no zkPaaS; provas geradas pelo aparelho (informados) ou pelo serviço (cegos)\\
+6. Aplicação & PWA: feed por apresentação, anotações, votação, resumo coletivo e rótulo boa/ruim\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Privacidade}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}p{6.2cm}L@{}}
+\toprule
+\textbf{Informação} & \textbf{Quem tem acesso}\\
+\midrule
+Segredo de identidade & Somente o titular (aparelho)\\
+Escore exato $\Gamma$ e sal & Informados: somente o titular. Cegos: somente o serviço, até o encerramento\\
+Grupo do participante (informado ou cego) & Titular e serviço\\
+Quem votou em qual anotação & Ninguém\\
+Presença em uma apresentação & Serviço confiável; o público vê só o pseudônimo da sessão\\
+Texto e ordenação das anotações & Público\\
+Contagem exata de votos & Público, somente no encerramento\\
+Rótulo boa/ruim & Verificador que pede a prova; informados também veem o próprio\\
+Identidade real de quem é premiado & Somente se o titular decidir se revelar\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Papel de cada ferramenta}
+
+\begin{itemize}
+  \item \textbf{bbyor:} protocolo de rodadas, esquema FHE e circuito de resposta. Reaproveitados sem mudança no protocolo; a apresentação faz o papel da rodada.
+  \item \textbf{zkPaaS:} os quatro circuitos (presença, voto, transição e rótulo) são escritos, testados e publicados no playground. O PWA baixa os artefatos e prova no aparelho, o serviço usa os mesmos artefatos para as provas dos cegos, e qualquer parte verifica com a chave de verificação pública. A rota de prova do zkPaaS não é usada para voto, transição e rótulo, porque receberia as entradas privadas. Todos os circuitos cabem no limite atual de $2^{14}$ restrições.
+  \item \textbf{PWA:} carteira do participante, onde ficam os segredos e se geram as provas, e interface da rede social.
+\end{itemize}
+
+Ajustes previstos no zkPaaS: uma opção de artefatos públicos por circuito, como já ocorre com a chave de verificação, para que o PWA não precise carregar uma chave de API.
+
+\section{Demonstração no estande}
+
+Em cerca de cinco minutos, o visitante:
+\begin{enumerate}
+  \item abre o PWA, recebe uma identidade e é sorteado para um dos grupos;
+  \item assiste a uma apresentação em loop num monitor e prova presença lendo o QR rotativo;
+  \item escreve uma anotação e vota nas anotações de outros visitantes;
+  \item se informado, vê o próprio escore subir; se cego, vê apenas a posição das suas anotações;
+  \item tenta obter um brinde reservado a quem tem reputação boa: o balcão pede a prova e recebe só ``boa'' ou nada.
+\end{enumerate}
+Um painel lateral mostra o que o serviço e o público enxergam (provas, \textit{nullifiers} e pseudônimos, sem escores nem vínculos) e, ao vivo, os indicadores agregados de cada grupo. A escala do estande serve para demonstrar o mecanismo; a comparação entre grupos só tem valor estatístico com o evento inteiro.
+
+\section{Limitações assumidas}
+
+\begin{itemize}
+  \item \textbf{Votos são subjetivos.} A reputação mede contribuição julgada pelos pares. As mitigações são: só presentes votam, um voto por pessoa, normalização pela plateia e penalidade apenas por quórum. A demonstração mostra que a arquitetura opera tanto com evidência objetiva (PoE) quanto subjetiva (votos), trocando apenas as Camadas~3 e~4.
+  \item \textbf{Repasse do QR.} A rotação em intervalos aleatórios reduz, mas não elimina, o conluio de quem envia o nonce em tempo real a alguém fora da sala.
+  \item \textbf{Custódia dos cegos.} O escore dos cegos fica com o serviço, o que só é aceitável sob a premissa de Camada~1 confiável. Um cego também pode descobrir o próprio rótulo combinando com um verificador ou pedindo a prova repetidamente; o serviço limita a frequência das provas por participante.
+  \item \textbf{Vazamento pela ordenação.} Mostrar só a ordenação reduz, mas não impede, que um cego estime aproximadamente o escore observando a posição das próprias anotações.
+  \item \textbf{FHE no servidor.} O OpenFHE não roda no navegador, então o EvalAdd fica no agente do participante. Sob a premissa de infraestrutura confiável, isso não afeta a privacidade do escore, que depende apenas de quem guarda a abertura do \textit{commitment}.
+  \item \textbf{Setup confiável.} A fase~2 do Groth16 usa uma única contribuição aleatória, como no bbyor e no zkPaaS.
+\end{itemize}
+
+\section{Próximos passos}
+
+\begin{enumerate}
+  \item Definir o escopo mínimo para a demonstração e o artigo.
+  \item Especificar os quatro circuitos, a regra de governança e o limiar $\tau$.
+  \item Definir as métricas de comparação entre informados e cegos e o termo de consentimento.
+  \item Implementar o PWA e o serviço de anotações sobre o bbyor e o zkPaaS.
+  \item Medir os tempos de prova no aparelho, de verificação e o tráfego por apresentação.
+\end{enumerate}
+
+\end{document}

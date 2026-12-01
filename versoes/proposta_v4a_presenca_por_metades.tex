@@ -1,0 +1,344 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{3em}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\pos}{\mathrm{Poseidon}}
+
+\title{\textbf{ShadowNotes}: reputação portável e privada para eventos científicos\\[2pt]
+\large Proposta v4: cenário inicial, piloto no PGCOMP e Salão de Ferramentas do SBRC}
+\author{Antonio Mateus de Sousa\\\small PGCOMP/UFBA}
+\date{Novembro de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Objetivo e premissas}
+
+Demonstrar, com uma aplicação prática, a \textbf{Instância~A} (reputação anônima verificável) da arquitetura de seis camadas da tese. Durante um evento, os participantes acumulam reputação anotando e perguntando nas apresentações. Ao final, a reputação sai do evento como uma \textbf{credencial verificável}, que o titular usa em outros eventos sem revelar o valor e sem depender do operador original.
+
+Premissas deste cenário inicial:
+\begin{enumerate}[label=\textbf{P\arabic*.}]
+  \item \textbf{Servidor do evento confiável.} Ele calcula a reputação em \textbf{texto plano} durante o evento. Não há criptografia no cálculo.
+  \item \textbf{Ancoragem pública.} Ao final, o servidor publica num \textbf{contrato global de reputação} a raiz de Merkle dos commitments de reputação. Os DIDs, schemas e credential definitions ficam num ledger de identidade.
+  \item \textbf{Federação de eventos.} Quem quiser pode levar a reputação cifrada com OpenFHE, sob a chave conjunta de uma federação de eventos. Nenhum grupo com menos de $t$ membros da federação consegue decifrar.
+\end{enumerate}
+
+\paragraph{Etapas.} O \textbf{piloto} roda inteiramente em infraestrutura local: von-network (Hyperledger Indy) para os DIDs e as credenciais, e os contratos numa rede EVM local (Hardhat, Anvil ou uma emulação de rede Besu). A \textbf{Rede Blockchain Brasil (RBB)} só entra no cenário do SBRC, se a permissão para publicar contratos for concedida. O detalhamento está no \texttt{roadmap.md}.
+
+\section{Por que DIDs, credenciais, ZKP e FHE}
+
+Durante o evento, um aplicativo comum com servidor confiável faria o mesmo trabalho. A diferença aparece \textbf{depois} do evento, quando a reputação precisa ser usada por terceiros:
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}LL@{}}
+\toprule
+\textbf{Tecnologia} & \textbf{O que oferece} & \textbf{Sem ela}\\
+\midrule
+DIDs e credencial verificável (AnonCreds) & A reputação é portável. Outro evento verifica a credencial consultando apenas o ledger, sem falar com o operador original & O próximo evento teria de consultar o servidor do SBRC, que saberia onde e quando a pessoa usou a reputação\\
+Prova de conhecimento zero (Groth16) & Um contrato inteligente de outro evento verifica que $\Gamma \geq \tau$ sobre a raiz publicada, sem saber qual folha é a do titular & O titular teria de revelar o commitment, e todas as suas apresentações ficariam ligáveis\\
+FHE (OpenFHE) & Outro evento usa o \textbf{valor exato} numa conta (por exemplo, votos ponderados pela reputação) sem vê-lo & Só restariam predicados, que servem para filtrar, mas não para calcular\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+O que este cenário \textbf{não} protege também precisa ficar claro. Durante o evento, o servidor vê tudo: presença, autoria, votos e escores. A privacidade vale em relação ao público, aos apresentadores, aos colegas e aos eventos que recebem a reputação depois.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=3pt, align=center, font=\small, minimum height=1cm, text width=3.0cm},
+  arr/.style={-{Latex[length=2mm]}, thick},
+  lbl/.style={font=\scriptsize, align=center}]
+\node[draw, rounded corners=3pt, fill=green!8, align=center, font=\small, text width=2.2cm,
+      minimum height=7.4cm] (pwa) at (0,-0.4) {PWA e\\carteira do\\participante\\(agente\\ACA-Py)};
+\node[box, fill=blue!6]   (led) at (5.4, 2.4)  {Ledger de identidade\\(DIDs, cred.\ defs)};
+\node[box, fill=gray!10]  (srv) at (5.4, 0.6)  {Servidor do evento\\(texto plano)};
+\node[box, fill=blue!6]   (ctr) at (5.4,-1.6)  {Contrato global\\(raiz de Merkle)};
+\node[box, fill=orange!10] (ag) at (10.2, 2.4)  {Agente verificador\\(predicado AnonCreds)};
+\node[box, fill=orange!10] (oc) at (10.2,-1.6)  {Contrato de outro\\evento (Groth16)};
+\node[box, fill=purple!8] (fed) at (10.2,-3.6)  {Evento da federação\\(OpenFHE, limiar)};
+\draw[arr] ([yshift=7pt]pwa.east |- srv) -- node[lbl, above]{presença, notas, votos} ([yshift=7pt]srv.west);
+\draw[arr] ([yshift=-7pt]srv.west) -- node[lbl, below]{credenciais, $(\Gamma, s)$} ([yshift=-7pt]pwa.east |- srv);
+\draw[arr] (srv) -- node[lbl, right]{cred.\ defs} (led);
+\draw[arr] (srv) -- node[lbl, right]{raiz} (ctr);
+\draw[arr] (ag) -- node[lbl, above]{consulta} (led);
+\draw[arr] (oc) -- node[lbl, above]{verifica} (ctr);
+\draw[arr] (pwa.north) |- (0,3.5) -| node[lbl, above, pos=0.25]{apresentação AnonCreds} (ag.north);
+\draw[arr] (pwa.east |- 0,-0.45) -- node[lbl, above, pos=0.7]{prova de predicado} (10.2,-0.45) -- (oc.north);
+\draw[arr] (pwa.east |- fed) -- node[lbl, above, pos=0.5]{$ct$ + \texttt{hash\_ct}} (fed.west);
+\end{tikzpicture}
+\caption{Visão geral: cálculo em texto plano durante o evento, ancoragem e credenciais no encerramento, e três usos posteriores.}
+\end{figure}
+
+\section{A aplicação}
+
+Uma sessão técnica reúne $K$ trabalhos apresentados em sequência, sob um coordenador. O ShadowNotes é uma aplicação web progressiva (PWA) que transforma cada apresentação numa rede social efêmera:
+\begin{itemize}
+  \item \textbf{Anotações:} os presentes registram resumos, comentários e referências.
+  \item \textbf{Perguntas anônimas:} o apresentador e a plateia não sabem quem perguntou. Nos minutos finais, o coordenador projeta as $N$ mais votadas (por exemplo, $N = 3$).
+  \item \textbf{Curadoria:} os presentes votam nas melhores anotações e perguntas, um voto por item.
+  \item \textbf{Presença:} só quem lê o QR rotativo projetado na sala pode publicar e votar.
+  \item \textbf{Reputação:} os votos recebidos alimentam um escore. Para fora existe apenas um \textbf{rótulo binário}: reputação \textbf{boa} ($\Gamma \geq \tau$) ou \textbf{ruim}.
+\end{itemize}
+
+\paragraph{Dois grupos.} No credenciamento, cada participante é sorteado com probabilidade $1/2$ para um de dois grupos. Para os \textbf{informados}, o PWA mostra o escore numérico. Para os \textbf{cegos}, mostra só o rótulo. Como o servidor guarda todos os escores, a diferença é apenas de interface. No encerramento, todos passam a ver o próprio escore. O grupo não aparece nos pseudônimos, e durante o evento o PWA mostra apenas a ordenação dos itens: as contagens exatas são publicadas no encerramento.
+
+\section{Fluxo}
+
+\subsection{Credenciamento}
+Cada participante tem um agente ACA-Py com um DID. O sistema de inscrição confere o crachá e emite um \textbf{JWT de uso único atrelado ao agente}. O token traz o identificador de uso único (\texttt{jti}), o evento, a validade e o DID do agente no claim \texttt{cnf}, mas nenhum nome ou e-mail.
+
+No cadastro, o agente apresenta o JWT e assina um desafio do servidor com a chave do seu DID. O servidor confere:
+\begin{itemize}
+  \item a assinatura do JWT, a validade e o evento;
+  \item que o DID do \texttt{cnf} é o do agente;
+  \item a assinatura do desafio;
+  \item que o \texttt{jti} ainda não foi usado.
+\end{itemize}
+Um token reaproveitado, roubado ou forjado é recusado. Isso limita cada pessoa a uma conta.
+
+Em seguida, o PWA gera o segredo $sid$ e registra $C_{id} = \pos(sid)$. O servidor sorteia o grupo e o escore inicial $\Gamma_0$.
+
+\subsection{Presença}
+O projetor exibe um QR com um nonce $b_i$ que muda em intervalos aleatórios de 30 a 60~s. O servidor aceita a leitura apenas dentro da janela de exibição de $b_i$.
+\begin{itemize}
+  \item Uma leitura aceita torna a pessoa \textbf{apta a votar} na apresentação.
+  \item Leituras nas duas metades da apresentação a contam como \textbf{presente}.
+\end{itemize}
+Quem esteve no trabalho anterior e não tem leituras no atual \textbf{saiu da sessão}. É esse evento que o experimento mede.
+
+\subsection{Ciclo de cada apresentação}
+Cada trabalho passa por três estados, controlados pelo coordenador:
+\begin{enumerate}
+  \item \textbf{Aberta:} o QR rotaciona, e o servidor aceita presença, anotações, perguntas e votos. Ele recusa voto no próprio item, voto repetido e voto de quem não leu o QR.
+  \item \textbf{Perguntas:} o coordenador projeta o Top~$N$.
+  \item \textbf{Encerrada:} o servidor aplica a regra da Seção~\ref{sec:regra} a todas as contas da sessão.
+\end{enumerate}
+Na virada de cada dia (de cada encontro, no piloto), o servidor aplica o decaimento a \textbf{todas} as contas, inclusive às de quem não compareceu.
+
+\subsection{Encerramento do evento}
+\begin{enumerate}
+  \item Para cada conta, o servidor sorteia um sal $s$ e calcula a folha $\pos(\Gamma, s, C_{id})$. Depois publica no contrato global apenas a \textbf{raiz de Merkle} dessas folhas, junto com o hash dos parâmetros da regra. Nenhum dado pessoal vai para a rede. A raiz de um evento é imutável.
+  \item Cada participante recebe em privado $(\Gamma, s)$ e o caminho de Merkle da sua folha.
+  \item O servidor, como emissor com DID no ledger, emite a credencial \texttt{ReputacaoEvento} com os atributos \texttt{reputacao}, \texttt{evento}, \texttt{valida\_ate}, \texttt{regra} e a referência à raiz.
+  \item Quem optar recebe também $k$ credenciais \texttt{ReputacaoCifrada} de uso único. Cada uma traz \texttt{hash\_ct}, o hash de um texto cifrado $ct = \mathrm{Enc}_{pk_F}(\Gamma)$ sob a chave da federação, e o titular guarda o $ct$ na carteira. Quem cifra é o servidor, que já conhece $\Gamma$. Assim, confiar na cifra não acrescenta nenhuma hipótese: o verificador já confia no emissor para o próprio valor.
+\end{enumerate}
+
+\subsection{Usos posteriores}
+\begin{description}[leftmargin=0pt]
+  \item[Predicado para um agente.] Outra instituição pede \texttt{reputacao} $\geq 300$ e \texttt{valida\_ate} $\geq$ hoje. O titular apresenta a credencial AnonCreds com esses predicados. O verificador consulta só a credential definition no ledger.
+  \item[Predicado para um contrato.] O contrato de outro evento gera um desafio. O titular prova em Groth16 que conhece $(\Gamma, s, sid)$ cuja folha pertence à raiz publicada e que $\Gamma \geq \tau$, sem revelar qual é a folha. O contrato verifica a prova on-chain.
+  \item[Importação cifrada.] O titular revela apenas \texttt{hash\_ct} de uma credencial \texttt{ReputacaoCifrada} e entrega o $ct$. O evento da federação confere o hash e usa o $ct$ nas contas. Exemplo: o placar de um item é $\sum_i ct_i$ sobre quem votou nele, isto é, votos ponderados pela reputação. Somente agregados com um número mínimo de votantes são decifrados, e só com $t$ membros da federação.
+\end{description}
+
+\section{Regra de reputação}
+\label{sec:regra}
+
+O escore é um inteiro na escala de 0 a 1000, como no \texttt{ReputationMath} do bbyor. Ao encerramento de cada apresentação $p$:
+\begin{align*}
+\Gamma_a &= \lfloor \Gamma\cdot(1 - \lambda\, d) \rfloor && \text{(decaimento proporcional)}\\
+\Gamma_b &= \Gamma_a + \pi\cdot\mathit{pres}_p + c\cdot\mathit{voto}_p + \textstyle\sum_{j} \lfloor \delta\,\alpha_j/\beta_p \rfloor + b_{top}\cdot n_{top} && \text{(ganhos em } p)\\
+\Gamma' &= \min\big(1000,\ \Gamma_b'\big), \quad \Gamma_b' = \begin{cases}\lfloor \rho\,\Gamma_b \rfloor & \text{se houve item sinalizado}\\ \Gamma_b & \text{caso contrário}\end{cases} && \text{(penalidade)}
+\end{align*}
+Os símbolos são:
+\begin{itemize}
+  \item $d = 1$ apenas na virada de dia;
+  \item $\mathit{pres}_p$ e $\mathit{voto}_p$ indicam presença e se a pessoa votou em algum item de $p$, valendo no máximo uma vez por apresentação, de modo que votar a esmo não compensa;
+  \item $\alpha_j$ são os votos de cada item do participante em $p$, e $\beta_p$ é o número de aptos a votar em $p$;
+  \item $n_{top}$ é o número de perguntas dele no Top~$N$.
+\end{itemize}
+Itens sinalizados como abusivos por pelo menos $2/3$ de quem os avaliou, com um mínimo de avaliações, não rendem ganho e cortam o escore pela metade.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Parâmetro} & \textbf{Valor inicial} & \textbf{Papel}\\
+\midrule
+$\tau$ & 300 & limiar do rótulo boa/ruim\\
+$\Gamma_0$ & sorteado em $[300, 450]$ & folga inicial\\
+$\pi$, $c$ & 3, 3 & crédito por apresentação assistida e por curadoria\\
+$\delta$ & 50 & ganho de um item aprovado por todos os aptos\\
+$b_{top}$ & 30 & bônus por pergunta no Top~$N$\\
+$\lambda$ & $G/(\bar\Gamma_0 + G)$ & fração perdida por virada de dia\\
+$\rho$ & $1/2$ & penalidade por item sinalizado\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+O decaimento é \textbf{proporcional ao escore}. Um decaimento fixo seria injusto com quem sorteou um escore inicial baixo: sem atividade, 72 pontos são 24\% de 300, mas só 16\% de 450. Com $\lambda = 16{,}1\%$, os dois perdem a mesma fração: 300 cai para 251 e 450 cai para 377.
+
+Seja $G = (\pi + c)\cdot P_{dia}$ o ganho diário de quem assiste e vota em todas as $P_{dia}$ apresentações do dia, e seja $\bar\Gamma_0 = 375$. Escolhe-se $\lambda$ tal que $(\bar\Gamma_0 + G)(1 - \lambda) = \bar\Gamma_0$:
+\begin{itemize}
+  \item no SBRC, com 12 trabalhos por dia, $\lambda = 16{,}1\%$;
+  \item no piloto, com um encontro semanal de 4 trabalhos, $\lambda = 6{,}0\%$.
+\end{itemize}
+Quem participa de tudo converge para $\bar\Gamma_0$, o que reduz a vantagem do sorteio inicial. Sair no meio custa 6 pontos por trabalho perdido. Quem não comparece cai para reputação ruim em um a três dias. Subir exige contribuições bem avaliadas. O piloto serve para \textbf{calibrar} esses valores.
+
+\section{Componentes técnicos}
+
+\paragraph{Contrato global de reputação.} Em Solidity, com quatro funções:
+\begin{itemize}
+  \item \texttt{registrarEmissor(did)}: só a governança da rede pode chamar;
+  \item \texttt{publicarRaiz(evento, raiz, regra)}: só um emissor registrado, e uma única vez por evento;
+  \item \texttt{verificarPredicado(prova, evento, }$\tau$\texttt{, desafio)}: chama o verificador Groth16 gerado pelo snarkjs;
+  \item consulta das raízes publicadas.
+\end{itemize}
+No piloto roda em rede EVM local. No SBRC, se permitido, roda na RBB.
+
+\paragraph{Circuito de predicado.} Um único circuito Circom, compilado e publicado no zkPaaS:
+\begin{itemize}
+  \item entradas públicas: raiz, $\tau$ e desafio;
+  \item entradas privadas: $\Gamma$, $s$, $sid$ e o caminho de Merkle;
+  \item restrições: $C_{id} = \pos(sid)$; a folha $\pos(\Gamma, s, C_{id})$ pertence à raiz; e $\Gamma - \tau$ cabe em 10 bits, o que garante $\Gamma \geq \tau$.
+\end{itemize}
+Com uma árvore de profundidade 10, a estimativa é da ordem de 3 mil restrições, dentro do limite atual de $2^{14}$ do zkPaaS. O número real será medido. Incluir $C_{id}$ na folha impede que alguém use a abertura vazada de outra pessoa sem o $sid$ dela.
+
+\paragraph{Credenciais.} Duas credential definitions do emissor do evento, publicadas no ledger:
+\begin{itemize}
+  \item \texttt{ReputacaoEvento}: \texttt{reputacao}, \texttt{evento}, \texttt{valida\_ate}, \texttt{regra}, \texttt{raiz\_ref};
+  \item \texttt{ReputacaoCifrada}: \texttt{hash\_ct}, \texttt{evento}, \texttt{valida\_ate}, \texttt{federacao}.
+\end{itemize}
+Emissão e verificação são feitas pelo ACA-Py.
+
+O formato \textbf{AnonCreds} foi escolhido porque oferece \textbf{provas de intervalo nativas}. Os predicados $\geq$, $\leq$, $>$ e $<$ valem sobre atributos inteiros, e dois predicados no mesmo atributo dão um intervalo fechado, como $300 \leq \texttt{reputacao} < 500$. Tudo isso sem revelar o valor e sem que duas apresentações possam ser ligadas. Outros formatos não servem a este caso:
+\begin{itemize}
+  \item SD-JWT e mdoc (ISO 18013-5) só fazem divulgação seletiva. No mdoc, faixas como ``maior de 18'' são booleanos calculados de antemão pelo emissor.
+  \item BBS (\texttt{bbs-2023}) também é padronizado só para divulgação seletiva. Provas de intervalo exigem extensões ainda não padronizadas.
+\end{itemize}
+Para verificação dentro de contratos inteligentes, a prova de intervalo é a do circuito Groth16 acima.
+
+\paragraph{Exportação.} A reputação precisa poder sair da carteira em que foi emitida, por exemplo ao trocar de celular ou de agente. Uma credencial AnonCreds é amarrada ao \textit{link secret} da carteira, então exportar só a credencial não basta. O ShadowNotes gera um \textbf{pacote de reputação} cifrado com uma senha do titular, contendo:
+\begin{itemize}
+  \item o \textit{link secret} e o segredo $sid$;
+  \item as credenciais \texttt{ReputacaoEvento} e \texttt{ReputacaoCifrada};
+  \item a abertura $(\Gamma, s)$ e o caminho de Merkle, necessários para a prova Groth16;
+  \item os textos cifrados de uso único, de cerca de 32~KiB cada.
+\end{itemize}
+Restaurado em outra carteira, o pacote permite todos os usos posteriores. Para interoperar com carteiras de terceiros, as credenciais também podem ser emitidas na representação AnonCreds do modelo W3C de credenciais verificáveis, que as versões recentes do \texttt{anoncreds-rs} e do ACA-Py oferecem. As versões exatas serão confirmadas na implementação.
+
+\paragraph{FHE da federação.} BFV com parâmetros pequenos ($N = 2048$, um único módulo, texto cifrado de cerca de 32~KiB), suficientes para somas e multiplicações por constantes. A chave pública é conjunta, e a decifração é em limiar $t$-de-$n$, ambas oferecidas pelo OpenFHE.
+
+Duas alternativas foram descartadas:
+\begin{itemize}
+  \item \textbf{Cifrar sob a chave do próprio titular.} O evento precisaria recifrar para a sua chave, e um titular desonesto pode forjar a chave de recifração para que o texto decifre para outro valor.
+  \item \textbf{Deixar o titular cifrar sozinho depois.} Isso exigiria uma prova de cifração correta ligada ao commitment, que fica como trabalho futuro.
+\end{itemize}
+
+\section{Privacidade}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.5cm}LLLL@{}}
+\toprule
+\textbf{Informação} & \textbf{Servidor do evento} & \textbf{Público e colegas} & \textbf{Ledger e contrato} & \textbf{Eventos posteriores}\\
+\midrule
+Nome real & Não (JWT sem nome) & Não & Não & Não\\
+Escore $\Gamma$ & Sim & Não & Não (só a raiz) & Não; só predicado ou $ct$\\
+Autoria e votos & Sim & Não (pseudônimos) & Não & Não\\
+Presença & Sim & Pseudônimo da sessão & Não & Não\\
+Folha do titular & Sim & Não & Não & Não (prova sem revelar a folha)\\
+Uso da reputação & Não & Não & Verificação no contrato & Só o evento que recebeu\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Pontos de atenção:
+\begin{itemize}
+  \item \textbf{Ligação pelo hash.} \texttt{hash\_ct} é revelado na importação e funciona como identificador. Por isso cada importação usa um texto cifrado de uso único. Ainda assim, o emissor sabe a quem pertence cada hash.
+  \item \textbf{Decifração de agregados.} Um placar ponderado com poucos votantes revela pesos individuais, o que exige um número mínimo de votantes antes de decifrar.
+\end{itemize}
+
+\section{Desenho experimental}
+
+\paragraph{Medidas por apresentação.} Perguntas enviadas e votadas, presentes, aptos a votar e saídas da sessão.
+
+\paragraph{Piloto (seminários do PGCOMP).} Com dezenas de participantes, a amostra não permite testes estatísticos sobre comportamento. Os objetivos são:
+\begin{itemize}
+  \item medir custos: prova de predicado no celular, chamadas ao contrato, emissão e verificação de credenciais, cifração e decifração em limiar;
+  \item calibrar os parâmetros;
+  \item avaliar a usabilidade;
+  \item coletar dados descritivos dos dois grupos.
+\end{itemize}
+Sessões com e sem a ferramenta são alternadas para contar perguntas nas duas condições.
+
+\paragraph{SBRC.} As hipóteses testadas são:
+\begin{itemize}
+  \item \textbf{H1 (on-off).} Informados com folga $\Gamma - \tau$ grande saem mais cedo e contribuem menos; cegos não.
+  \item \textbf{H2.} Apresentações com perguntas anônimas recebem mais perguntas que apresentações só com microfone.
+  \item \textbf{H3.} Prova, verificação e importação terminam em tempo aceitável. O alvo será fixado a partir do piloto.
+\end{itemize}
+
+\paragraph{Ética.} O projeto será submetido ao Comitê de Ética em Pesquisa pela Plataforma Brasil, com termo de consentimento, antes do piloto.
+
+\section{Ameaças e mitigações}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}L>{\raggedright\arraybackslash}p{2.6cm}@{}}
+\toprule
+\textbf{Ameaça} & \textbf{Mitigação} & \textbf{Risco residual}\\
+\midrule
+Contas múltiplas (Sybil) & JWT de uso único atrelado ao DID do agente, com prova de posse & Baixo\\
+Token roubado ou forjado & \texttt{cnf} amarrado ao DID e assinatura do sistema de inscrição & Baixo\\
+Voto duplo, auto-voto, voto sem presença & Regras do servidor confiável & Baixo\\
+Repasse do QR & Rotação em intervalos aleatórios e janela de aceitação & Médio\\
+Anel de amigos & Normalização por $\beta_p$ & Médio em salas pequenas\\
+Credencial adulterada & Assinatura CL do emissor & Baixo\\
+Predicado falso & Prova AnonCreds ou Groth16 impossível de gerar & Baixo\\
+Uso da abertura de outra pessoa & $C_{id}$ na folha; exige o $sid$ & Baixo\\
+Reaproveitar uma prova & Desafio do verificador como entrada pública & Baixo\\
+Emissor falso ou raiz reescrita & Registro pela governança; raiz imutável & Baixo\\
+Trocar ou reusar o texto cifrado & \texttt{hash\_ct} na credencial; hashes já vistos & Baixo\\
+Decifrar reputação individual & Limiar $t$-de-$n$; mínimo de votantes & Conluio de $t$ membros\\
+Servidor do evento malicioso & Fora do escopo (premissa P1) & ---\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Teste de mesa}
+
+Um simulador em Python, com a criptografia emulada, executa a jornada completa:
+\begin{itemize}
+  \item credenciamento com JWT;
+  \item ciclo das apresentações;
+  \item raiz no contrato, emissão de credenciais e exportação para um aparelho novo;
+  \item predicado e prova de intervalo AnonCreds, prova Groth16 verificada por contrato e importação cifrada com votos ponderados e decifração em limiar.
+\end{itemize}
+Ele reproduz os valores do exemplo da proposta e barra 24 ataques e casos-limite.
+
+\section{Papel de cada ferramenta}
+\begin{itemize}
+  \item \textbf{bbyor:} pilha ACA-Py e Indy já integrada, verificador Groth16 em contrato e OpenFHE.
+  \item \textbf{AnonimizAE zkPaaS:} compila o circuito de predicado e publica os artefatos. Ajuste previsto: artefatos públicos por circuito, para que o PWA não carregue uma chave de API.
+  \item \textbf{PWA e servidor do evento:} a aplicação descrita na Seção~3.
+  \item \textbf{Infraestrutura:} von-network e rede EVM local no piloto; RBB no SBRC, se houver permissão.
+\end{itemize}
+
+\section{Próximos passos}
+\begin{enumerate}
+  \item Submeter o projeto ao CEP.
+  \item Levantar o zkPaaS localmente; escrever, compilar e medir o circuito de predicado.
+  \item Escrever o contrato de reputação e testá-lo na rede EVM local.
+  \item Subir a von-network e os agentes; publicar as credential definitions; emitir e verificar credenciais.
+  \item Implementar o servidor do evento e o PWA.
+  \item Implementar a cifração opcional e a importação por um evento federado.
+  \item Conduzir o piloto; pedir acesso à RBB; preparar a versão do SBRC.
+\end{enumerate}
+
+\end{document}

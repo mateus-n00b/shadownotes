@@ -1,0 +1,10 @@
+{
+  "name": "shadownotes-zk",
+  "private": true,
+  "description": "Poseidon, árvore de Merkle e provas Groth16 do ShadowNotes (servidor JSON-lines para o Python)",
+  "dependencies": {
+    "circomlib": "2.0.5",
+    "circomlibjs": "0.1.7",
+    "snarkjs": "0.7.5"
+  }
+}

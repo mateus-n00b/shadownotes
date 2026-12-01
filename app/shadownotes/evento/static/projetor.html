@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projetor ShadowNotes</title>
+<link rel="stylesheet" href="/static/estilo.css">
+<style>
+  body { background: #000; color: #fff; }
+  .tela { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px; }
+  #qr svg { width: min(70vh, 90vw); height: auto; background: #fff; border-radius: 12px; }
+  .borda { border: 10px solid #e8a25c; border-radius: 20px; padding: 16px; animation: pulsa 1.2s infinite alternate; }
+  @keyframes pulsa { from { border-color: #e8a25c; } to { border-color: #6ea3e8; } }
+  .codigo { font-size: 8vh; font-weight: 800; letter-spacing: 1vh; }
+  .top { font-size: 3.5vh; text-align: left; max-width: 1100px; }
+  .top li { margin: 1vh 0; }
+</style>
+</head>
+<body>
+<div class="tela">
+  <div id="titulo" style="font-size:3vh"></div>
+  <div id="com-qr" class="oculto borda">
+    <div id="qr"></div>
+    <div class="codigo" id="codigo"></div>
+    <div id="contagem" style="font-size:3vh"></div>
+  </div>
+  <div id="sem-qr" class="oculto">
+    <div id="apresentacao" style="font-size:5vh;font-weight:700"></div>
+    <ol class="top" id="top"></ol>
+  </div>
+</div>
+<script src="/static/comum.js"></script>
+<script>
+const sid = location.pathname.split("/").pop();
+const token = parametro("token");
+let ultimo = null;
+async function atualizar() {
+  try {
+    const p = await api("GET", `/api/projetor/${sid}?token=${encodeURIComponent(token)}`);
+    $("#titulo").textContent = `${p.nome} · ${p.sala}`;
+    $("#com-qr").classList.toggle("oculto", !p.qr);
+    $("#sem-qr").classList.toggle("oculto", !!p.qr);
+    if (p.qr) {
+      if (p.qr.nonce !== ultimo) { $("#qr").innerHTML = p.qr.svg; ultimo = p.qr.nonce; }
+      $("#codigo").textContent = p.qr.codigo;
+      $("#contagem").textContent = `Leia agora · janela fecha em ${segundos(p.qr.fim, p.agora)} s`;
+    } else {
+      $("#apresentacao").textContent = p.apresentacao ? p.apresentacao.titulo : "";
+      $("#top").innerHTML = p.top.map((x) => `<li>${esc(x.texto)} <small>(${x.votos} votos)</small></li>`).join("");
+    }
+  } catch (e) { $("#titulo").textContent = e.message; }
+}
+atualizar(); setInterval(atualizar, 1500);
+</script>
+</body>
+</html>

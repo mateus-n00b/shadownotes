@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inscrição ShadowNotes</title>
+<link rel="stylesheet" href="/static/estilo.css">
+</head>
+<body>
+<header><h1>Inscrição · ShadowNotes</h1></header>
+<main>
+  <div class="cartao">
+    <h2>1. Troque o seu código de convite por um token</h2>
+    <p class="suave">Cole o DID da sua carteira (did:key…). O token é atrelado a esse DID e só vale uma vez. Nenhum nome ou e-mail é pedido.</p>
+    <label>Código de convite</label><input id="codigo" autocapitalize="characters">
+    <label>DID da carteira</label><input id="did" placeholder="did:key:z6Mk…">
+    <p><button id="gerar">Gerar token</button></p>
+    <div id="msg"></div>
+    <div id="saida" class="oculto">
+      <label>Token de inscrição (JWT)</label><textarea id="jwt" readonly></textarea>
+      <p class="suave">2. Na carteira, use <b>Credenciar no evento</b> com este token e o endereço <code id="portal"></code>.</p>
+    </div>
+  </div>
+</main>
+<script src="/static/comum.js"></script>
+<script>
+$("#portal").textContent = location.origin;
+$("#gerar").onclick = async () => {
+  try {
+    const r = await api("POST", "/api/inscricao", { codigo: $("#codigo").value, did: $("#did").value.trim() });
+    $("#jwt").value = r.jwt; $("#saida").classList.remove("oculto"); aviso($("#msg"), "Token gerado.");
+  } catch (e) { aviso($("#msg"), e.message, "erro"); }
+};
+</script>
+</body>
+</html>

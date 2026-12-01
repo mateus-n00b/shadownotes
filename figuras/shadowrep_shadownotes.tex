@@ -1,0 +1,97 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{positioning,calc}
+\renewcommand{\familydefault}{\sfdefault}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\sffamily,
+  banda/.style={rectangle, rounded corners=4pt, draw=black!55, thick, minimum width=17.2cm, minimum height=1.62cm},
+  celula/.style={rectangle, rounded corners=2pt, draw=black!35, fill=white, thick,
+                 font=\sffamily\scriptsize, align=left, minimum height=1.36cm, inner sep=4pt},
+  rotulo/.style={font=\sffamily\bfseries\scriptsize, align=center, text width=2.5cm},
+  cab/.style={font=\sffamily\bfseries\small, align=center}]
+
+% coluna esquerda: 0.15..5.65 | centro: 5.8..8.5 | direita: 8.65..17.05
+\def\passo{1.82}
+
+\newcommand{\camada}[6]{%
+  % #1 índice, #2 rótulo, #3 texto ShadowRep, #4 texto ShadowNotes, #5 cor de fundo, #6 cor da borda
+  \pgfmathsetmacro{\y}{(#1-1)*\passo}
+  \node[banda, fill=#5, draw=#6!60] at (8.6,\y) {};
+  \node[celula, text width=5.2cm, draw=#6!40] at (2.9,\y) {#3};
+  \node[rotulo, text=#6!85!black] at (7.15,\y) {#2};
+  \node[celula, text width=8.1cm, draw=#6!40] at (12.85,\y) {#4};
+}
+
+\camada{1}{Camada 1\\Ancoragem\\de confiança}
+  {Contrato \texttt{Reputation.sol} (Hardhat)\\
+   commitment $h = \mathrm{Poseidon}(r, b)$ por rodada\\
+   $\Gamma$ global registrado em claro}
+  {Contrato global de reputação: raiz de Merkle das folhas\\
+   $\mathrm{Poseidon}(\Gamma, s, C_{id})$ por evento, emissores autorizados,\\
+   verificador Groth16. Piloto: Hardhat/Anvil; SBRC: RBB}
+  {gray!4}{black}
+
+\camada{2}{Camada 2\\Identidade\\e atestação}
+  {DIDs no Indy (von-network)\\
+   um agente ACA-Py por nó\\
+   canais DIDComm entre os nós}
+  {von-network; ACA-Py do evento (emissor) e carteiras\\
+   em nuvem (multi-tenant); JWT de inscrição atrelado ao DID\\
+   (\texttt{cnf}); credenciais AnonCreds \texttt{ReputacaoEvento} e \texttt{ReputacaoCifrada}}
+  {gray!9}{black}
+
+\camada{3}{Camada 3\\Computação\\confidencial}
+  {PoE-FHE: desafio cifrado com BFV\\
+   (OpenFHE); resposta por \texttt{EvalAdd}\\
+   com o nonce da rodada}
+  {Durante o evento: cálculo em texto plano pelo servidor\\
+   confiável (premissa P1). No encerramento: reputação cifrada\\
+   sob a chave da federação (BFV, decifração em limiar $t$-de-$n$)}
+  {blue!5}{blue}
+
+\camada{4}{Camada 4\\Governança\\da reputação}
+  {\texttt{ReputationMath} (0 a 1000):\\
+   $+20 \cdot$ respostas/elegíveis; $\times 0{,}5$ sem\\
+   resposta; $\times 0{,}8$ abaixo do quórum de 2/3}
+  {Regra por apresentação: presença ($\pi$), curadoria ($c$),\\
+   $\lfloor \delta\alpha/\beta \rfloor$, Top~$N$ ($b_{top}$); sinalização por 2/3 ($\times\rho$);\\
+   decaimento proporcional $\lambda$ por dia; rótulo boa/ruim ($\tau$)}
+  {gray!13}{black}
+
+\camada{5}{Camada 5\\Divulgação\\verificável}
+  {Groth16 da resposta ao desafio,\\
+   vinculado à rodada e à conta\\
+   (\texttt{msg.sender}), verificado on-chain}
+  {Predicados e provas de intervalo AnonCreds (agentes)\\
+   Groth16 compilado no zkPaaS: folha na raiz publicada e\\
+   $\Gamma \geq \tau$, amarrado ao desafio do verificador (contratos)}
+  {blue!5}{blue}
+
+\camada{6}{Camada 6\\Consumo e\\aplicação}
+  {Rede Edge/IoT emulada: 20 nós,\\
+   460 rodadas, nós com omissão e\\
+   atacantes \textit{on-off}}
+  {Portal web: anotações, perguntas anônimas (Top~$N$), votos,\\
+   QR rotativo e painel do coordenador. Consumidores: agente\\
+   verificador, contrato de outro evento, evento da federação}
+  {gray!20}{black}
+
+% cabeçalhos
+\pgfmathsetmacro{\topo}{5*\passo + 1.25}
+\node[cab] at (2.9,\topo) {ShadowRep\\[-1pt]{\footnotesize\mdseries prova de conceito (artigo)}};
+\node[cab] at (7.15,\topo) {Arquitetura\\[-1pt]{\footnotesize\mdseries seis camadas}};
+\node[cab] at (12.85,\topo) {ShadowNotes\\[-1pt]{\footnotesize\mdseries aplicação (piloto e SBRC)}};
+
+% legenda
+\node[font=\sffamily\scriptsize, align=left, anchor=north west, text=black!75] at (0.0,-1.05)
+  {Faixas azuis: camadas que estendem a pilha ToIP (computação confidencial e divulgação verificável).\\
+   No ShadowNotes, a Camada 3 é assumida por um servidor confiável durante o evento;\\
+   a Instância A aparece no ciclo posterior (credencial, predicados e importação cifrada).};
+\end{tikzpicture}
+\end{document}

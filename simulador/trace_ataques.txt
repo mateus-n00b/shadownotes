@@ -1,0 +1,135 @@
+  Contrato       emissor did:sov:sbrc2026 registrado pela governança
+  Ledger Indy    credential definition publicada: did:sov:sbrc2026:3:CL:ReputacaoEvento
+  Ledger Indy    credential definition publicada: did:sov:sbrc2026:3:CL:ReputacaoCifrada
+
+== Preparação
+  Ana            credenciado: JWT de uso único atrelado a did:sov:94e05eca1d26…; grupo informado
+  Bia            credenciado: JWT de uso único atrelado a did:sov:9a2caf269eca…; grupo informado
+  Carlos         credenciado: JWT de uso único atrelado a did:sov:9f2938193ea2…; grupo cego
+  Dani           credenciado: JWT de uso único atrelado a did:sov:545df8ee9716…; grupo informado
+  Edu            credenciado: JWT de uso único atrelado a did:sov:b552e610036d…; grupo cego
+  Fabi           credenciado: JWT de uso único atrelado a did:sov:d8958fa20be8…; grupo informado
+
+== Credenciamento
+  Ataque         ✓ reutilizar o JWT de inscrição: JWT de inscrição já utilizado (Sybil)
+  Ataque         ✓ usar o JWT emitido para o agente de outra pessoa: JWT atrelado a outro agente (cnf)
+  Ataque         ✓ apresentar o JWT de Ana sem a chave do agente dela: agente não provou posse da chave do DID
+  Ataque         ✓ forjar um JWT sem a chave do sistema de inscrição: assinatura do JWT inválida
+  Ataque         ✓ usar um JWT expirado: JWT expirado ou de outro evento
+  Gil            credenciado: JWT de uso único atrelado a did:sov:2739d9575f1d…; grupo informado
+  Zeca           credenciado: JWT de uso único atrelado a did:sov:752bcac310b4…; grupo informado
+
+== Duas sessões paralelas: S1 (trabalho P1) e S2 (trabalho Q1)
+  Coordenador    S1: janela S1/J0 aberta (abertura de P1); 3 nonces de 30–60 s em 120 s
+  Ana            leu o QR de S1/J0 em t=13s (b_i=0c31a46ef8…)
+  Bia            leu o QR de S1/J0 em t=64s (b_i=0bc92fdcb4…)
+  Carlos         leu o QR de S1/J0 em t=45s (b_i=0bc92fdcb4…)
+  Dani           leu o QR de S1/J0 em t=11s (b_i=0c31a46ef8…)
+  Edu            leu o QR de S1/J0 em t=61s (b_i=0bc92fdcb4…)
+  Gil            leu o QR de S1/J0 em t=9s (b_i=0c31a46ef8…)
+  Coordenador    S2: janela S2/J0 aberta (abertura de Q1); 4 nonces de 30–60 s em 120 s
+  Zeca           leu o QR de S2/J0 em t=96s (b_i=1fc174c987…)
+  Ataque         ✓ usar foto de QR vencido: nonce fora da janela de exibição (QR vencido)
+  Fabi           leu o QR de S1/J0 em t=10s (b_i=0c31a46ef8…)
+  Fabi           leu o QR de S1/J0 em t=100s (b_i=26fe8050ff…)
+  Fabi           leu dois nonces da mesma janela de abertura e saiu antes do encerramento
+  Ataque         ✓ ler, sem confirmar, o QR da outra sala enviado por um amigo: leitura em outra sala (S2): a mudança de sala precisa ser confirmada
+  Ataque         ✓ confirmar a mudança de sala segundos depois de ler na sala atual: deslocamento impossível: 10 s desde a última leitura em S1 (mínimo 90 s)
+  Ana            publicou nota como anon-c25b
+  Bia            publicou nota como anon-afb4
+  Zeca           publicou pergunta como anon-2977
+  Ataque         ✓ votar sem ter lido o QR desta sala: votante sem leitura do QR nesta apresentação
+  Ataque         ✓ votar no próprio item: voto no próprio item
+  Dani           votou em anon-c25b
+  Ataque         ✓ votar duas vezes no mesmo item: item já avaliado por esta conta (voto duplo)
+  Edu            votou em anon-c25b
+  Edu            votou na nota de Ana e saiu no meio da palestra (não lerá o QR de encerramento)
+  Ana            sinalizou em anon-afb4
+  Carlos         sinalizou em anon-afb4
+  Dani           sinalizou em anon-afb4
+  Fabi           sinalizou em anon-afb4
+  Ataque         ✓ cego tenta ver o próprio escore: o servidor devolve só o rótulo (boa)
+  Coordenador    P1: Top 3 projetado: nenhuma pergunta
+  Coordenador    Q1: Top 3 projetado: anon-2977 (0 votos)
+
+== Troca de apresentador nas duas salas
+  Coordenador    S1: janela S1/J1 aberta (encerramento de P1); 4 nonces de 30–60 s em 120 s
+  Coordenador    S2: janela S2/J1 aberta (encerramento de Q1); 3 nonces de 30–60 s em 120 s
+  Ana            leu o QR de S1/J1 em t=848s (b_i=1f7aa6cdfa…)
+  Bia            leu o QR de S1/J1 em t=892s (b_i=1897db40a8…)
+  Carlos         leu o QR de S1/J1 em t=861s (b_i=1f7aa6cdfa…)
+  Dani           leu o QR de S1/J1 em t=853s (b_i=1f7aa6cdfa…)
+  Gil            leu o QR de S1/J1 em t=850s (b_i=1f7aa6cdfa…)
+  Zeca           leu o QR de S2/J1 em t=850s (b_i=2f6f741769…)
+  Gil            leu o QR de S2/J1 em t=950s (b_i=0d6d74a181…)
+  Gil            leu o encerramento de P1 e, 100 s depois, o QR de S2 enviado por um amigo (mudança confirmada)
+  Ataque         ✓ votar na sala anterior depois de mudar de sala: votante mudou de sala: a sessão anterior não aceita mais seus votos
+  Coordenador    P1 encerrada; servidor aplicou a regra (β=5 presentes); 2 avaliação(ões) de quem não ficou presente descartada(s)
+  Coordenador    Q1 encerrada; servidor aplicou a regra (β=1 presentes)
+  Ataque         ✓ QR do amigo não dá presença em duas salas: Gil presente em P1: True; em Q1: False
+  Ataque         ✓ duas leituras na mesma janela não contam presença: Fabi presente em P1: False; Γ 340
+  Ataque         ✓ sair no meio não conta presença: Edu presente em P1: False; Γ inalterado (330)
+  Ataque         ✓ voto de quem saiu no meio é descartado: nota de Ana conta 1 voto válido de 5 presentes: Γ 380 → 396
+  Bia            nota sinalizada por 3 presentes (a sinalização de Fabi não conta): Γ 320 → 161
+
+== No contrato de reputação (rede local no piloto, RBB no SBRC)
+  Ataque         ✓ evento não autorizado publica uma raiz: emissor não autorizado a publicar raízes
+  Ataque         ✓ emissor registra a si próprio sem a governança: só a governança da rede registra emissores
+  Contrato       raiz de SBRC 2026 publicada: 275a8167e9… (8 folhas)
+  Servidor       aberturas (Γ, s, caminho) entregues em privado a 8 contas
+  Ana            recebeu (Γ=396, s, caminho), credencial ReputacaoEvento e 2 credenciais cifradas de uso único
+  Bia            recebeu (Γ=161, s, caminho), credencial ReputacaoEvento
+  Carlos         recebeu (Γ=416, s, caminho), credencial ReputacaoEvento
+  Dani           recebeu (Γ=356, s, caminho), credencial ReputacaoEvento
+  Edu            recebeu (Γ=330, s, caminho), credencial ReputacaoEvento
+  Fabi           recebeu (Γ=340, s, caminho), credencial ReputacaoEvento
+  Gil            recebeu (Γ=363, s, caminho), credencial ReputacaoEvento
+  Zeca           recebeu (Γ=333, s, caminho), credencial ReputacaoEvento
+  Ataque         ✓ sobrescrever a raiz já publicada: raiz do evento já publicada (imutável)
+
+== Depois do evento
+  Ataque         ✓ alterar o valor da reputação na credencial: [AnonCreds] assinatura do emissor não confere (credencial adulterada)
+  Ataque         ✓ apresentar predicado AnonCreds falso (Γ < 300): [AnonCreds] predicado falso: reputacao >= 300
+  Ataque         ✓ gerar prova Groth16 com Γ < τ: [Predicado] Γ < τ: fora da faixa de 10 bits
+  Ataque         ✓ usar a abertura vazada de outra pessoa (sem o sid dela): [Predicado] folha não pertence à raiz publicada
+  Ataque         ✓ reaproveitar a prova de Ana com outro desafio: prova de reputação rejeitada pelo contrato
+  Ataque         ✓ trocar o texto cifrado por outro com valor maior: hash do texto cifrado não confere com a credencial
+  SBSeg 2027     sbseg-ana: hash fd0bd40a22… confere; reputação importada sem ser vista
+  Ataque         ✓ importar o mesmo texto cifrado duas vezes: texto cifrado já importado neste evento
+  Ataque         ✓ decifrar a reputação individual com 2 de 5 membros: [Federação] decifração exige 3 partes; recebeu 2
+  Ataque         ✓ decifrar um placar com um único votante: agregado com 1 votante(s): abaixo do mínimo de 3, não é decifrado
+  Ataque         ✓ pedir texto cifrado sem ter optado no encerramento: sem textos cifrados de uso único disponíveis
+
+== Resumo dos ataques
+  ✓              reutilizar o JWT de inscrição
+  ✓              usar o JWT emitido para o agente de outra pessoa
+  ✓              apresentar o JWT de Ana sem a chave do agente dela
+  ✓              forjar um JWT sem a chave do sistema de inscrição
+  ✓              usar um JWT expirado
+  ✓              usar foto de QR vencido
+  ✓              ler, sem confirmar, o QR da outra sala enviado por um amigo
+  ✓              confirmar a mudança de sala segundos depois de ler na sala atual
+  ✓              votar sem ter lido o QR desta sala
+  ✓              votar no próprio item
+  ✓              votar duas vezes no mesmo item
+  ✓              cego tenta ver o próprio escore
+  ✓              votar na sala anterior depois de mudar de sala
+  ✓              QR do amigo não dá presença em duas salas
+  ✓              duas leituras na mesma janela não contam presença
+  ✓              sair no meio não conta presença
+  ✓              voto de quem saiu no meio é descartado
+  ✓              evento não autorizado publica uma raiz
+  ✓              emissor registra a si próprio sem a governança
+  ✓              sobrescrever a raiz já publicada
+  ✓              alterar o valor da reputação na credencial
+  ✓              apresentar predicado AnonCreds falso (Γ < 300)
+  ✓              gerar prova Groth16 com Γ < τ
+  ✓              usar a abertura vazada de outra pessoa (sem o sid dela)
+  ✓              reaproveitar a prova de Ana com outro desafio
+  ✓              trocar o texto cifrado por outro com valor maior
+  ✓              importar o mesmo texto cifrado duas vezes
+  ✓              decifrar a reputação individual com 2 de 5 membros
+  ✓              decifrar um placar com um único votante
+  ✓              pedir texto cifrado sem ter optado no encerramento
+
+RESULTADO: todas as conferências passaram

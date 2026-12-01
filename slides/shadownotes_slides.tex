@@ -1,0 +1,527 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\definecolor{ufbablue}{RGB}{0,61,121}
+\definecolor{destaque}{RGB}{200,110,0}
+\setbeamercolor{frametitle}{fg=white,bg=ufbablue}
+\setbeamercolor{structure}{fg=ufbablue}
+\setbeamercolor{title}{fg=ufbablue}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.2ex,leftskip=0.4cm]{frametitle}
+    \insertframetitle
+  \end{beamercolorbox}}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{footline}{%
+  \hbox{\begin{beamercolorbox}[wd=\paperwidth,ht=2.2ex,dp=0.9ex,leftskip=0.4cm,rightskip=0.4cm]{}
+    {\tiny\color{gray} ShadowNotes \quad|\quad Antonio Mateus de Sousa \quad|\quad PGCOMP/UFBA\hfill\insertframenumber/\inserttotalframenumber}
+  \end{beamercolorbox}}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\pos}{\mathrm{Poseidon}}
+\newcommand{\alerta}[1]{{\color{destaque}\textbf{#1}}}
+
+\title{ShadowNotes}
+\subtitle{Reputação portável e privada para eventos científicos}
+\author{Antonio Mateus de Sousa\\[2pt]{\small Orientador: Leobino N. Sampaio \quad Coorientador: Allan Edgard Silva Freitas}}
+\institute{PGCOMP/UFBA}
+\date{Novembro de 2026}
+
+\begin{document}
+
+% ------------------------------------------------------------------
+\begin{frame}
+\titlepage
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{O problema}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\textbf{Na sala}
+\begin{itemize}
+  \item Pouca gente pergunta ao microfone, por timidez ou receio de exposição diante de professores e pares.
+  \item O que se aprende numa sessão se perde: não sobra um registro coletivo.
+  \item Plataformas abertas sofrem com troca de elogios e conluio; as anônimas, com ruído.
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Depois do evento}
+\begin{itemize}
+  \item A boa participação de alguém não sai do evento.
+  \item Para outro evento usar essa reputação, teria de perguntar ao organizador original, que saberia onde e quando ela foi usada.
+  \item Revelar o escore expõe o histórico e permite correlação entre contextos.
+\end{itemize}
+\end{column}
+\end{columns}
+
+\vspace{0.4cm}
+\begin{center}
+\alerta{Confiança sem revelação:} provar que a reputação é boa sem mostrar o valor nem o histórico.
+\end{center}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{A aplicação}
+Uma \textbf{rede social efêmera} por trabalho apresentado, num portal web (PWA):
+\begin{itemize}
+  \item \textbf{Anotações:} os presentes registram resumos, comentários e referências.
+  \item \textbf{Perguntas anônimas:} nem o apresentador nem a plateia sabem quem perguntou. O coordenador projeta as $N$ mais votadas.
+  \item \textbf{Curadoria:} os presentes votam nas melhores anotações e perguntas, um voto por item.
+  \item \textbf{Presença:} comprovada lendo QR rotativos nas trocas de apresentador.
+  \item \textbf{Reputação:} cresce com os votos recebidos. Para fora, só existe o rótulo \textbf{boa} ($\Gamma \geq \tau$) ou \textbf{ruim}.
+\end{itemize}
+
+\vspace{0.2cm}
+No encerramento, a reputação vira uma \textbf{credencial verificável} que o participante leva para outros eventos.
+
+\vspace{0.2cm}
+{\small Subproduto: as anotações e perguntas mais votadas formam um resumo coletivo de cada sessão.}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Premissas do cenário inicial}
+\begin{enumerate}
+  \item[\textbf{P1}] \textbf{Servidor do evento confiável.} Calcula a reputação em \textbf{texto plano} durante o evento.
+  \item[\textbf{P2}] \textbf{Ancoragem pública.} No encerramento, publica num contrato global a \textbf{raiz de Merkle} dos commitments de reputação. DIDs, schemas e credential definitions ficam num ledger de identidade.
+  \item[\textbf{P3}] \textbf{Federação de eventos.} Quem quiser leva a reputação \textbf{cifrada} (OpenFHE) sob uma chave conjunta, com decifração em limiar $t$-de-$n$.
+\end{enumerate}
+
+\vspace{0.3cm}
+\begin{block}{Infraestrutura por etapa}
+\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+ & \textbf{Piloto (PGCOMP)} & \textbf{SBRC} \\
+Identidade & von-network (Indy local) & RBB ou Indy \\
+Contrato & Hardhat, Anvil ou Besu local & RBB, se houver permissão \\
+Carteiras & em nuvem (ACA-Py multi-tenant) & Bifold (passo futuro) \\
+\end{tabularx}
+\end{block}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Por que DIDs, credenciais, ZKP e FHE?}
+Durante o evento, um app comum com servidor confiável bastaria. A diferença aparece \textbf{depois}:
+
+\vspace{0.2cm}
+\small
+\begin{tabularx}{\linewidth}{@{}p{2.9cm}LL@{}}
+\toprule
+\textbf{Tecnologia} & \textbf{O que oferece} & \textbf{Sem ela}\\
+\midrule
+DIDs e credencial (AnonCreds) & Reputação portável; outro evento verifica consultando só o ledger & O próximo evento consultaria o organizador original, que saberia onde a pessoa usou a reputação\\
+\addlinespace
+ZKP (Groth16) & Um contrato verifica $\Gamma \geq \tau$ sobre a raiz publicada, sem saber qual é a folha do titular & Revelar o commitment tornaria todas as apresentações ligáveis\\
+\addlinespace
+FHE (OpenFHE) & Outro evento usa o \textbf{valor exato} numa conta (votos ponderados) sem vê-lo & Só restariam predicados: servem para filtrar, não para calcular\\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.25cm}
+\normalsize
+\alerta{Não protegido:} durante o evento, o servidor vê presença, autoria, votos e escores.
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Visão geral}
+\centering
+\begin{tikzpicture}[scale=0.92, transform shape,
+  box/.style={draw, rounded corners=3pt, align=center, font=\small, minimum height=0.95cm, text width=2.9cm},
+  arr/.style={-{Latex[length=2mm]}, thick},
+  lbl/.style={font=\scriptsize, align=center}]
+\node[draw, rounded corners=3pt, fill=green!8, align=center, font=\small, text width=2.0cm,
+      minimum height=6.2cm] (pwa) at (0,-0.4) {Participante\\(portal\\e carteira)};
+\node[box, fill=blue!6]    (led) at (5.0, 2.0)  {Ledger de identidade\\(DIDs, cred.\ defs)};
+\node[box, fill=gray!10]   (srv) at (5.0, 0.4)  {Servidor do evento\\(texto plano)};
+\node[box, fill=blue!6]    (ctr) at (5.0,-1.4)  {Contrato global\\(raiz de Merkle)};
+\node[box, fill=orange!10] (ag)  at (9.6, 2.0)  {Agente verificador\\(predicado AnonCreds)};
+\node[box, fill=orange!10] (oc)  at (9.6,-1.4)  {Contrato de outro\\evento (Groth16)};
+\node[box, fill=purple!8]  (fed) at (9.6,-3.0)  {Evento da federação\\(OpenFHE, limiar)};
+\draw[arr] ([yshift=6pt]pwa.east |- srv) -- node[lbl, above]{presença, notas, votos} ([yshift=6pt]srv.west);
+\draw[arr] ([yshift=-6pt]srv.west) -- node[lbl, below]{credenciais, $(\Gamma, s)$} ([yshift=-6pt]pwa.east |- srv);
+\draw[arr] (srv) -- node[lbl, right]{cred.\ defs} (led);
+\draw[arr] (srv) -- node[lbl, right]{raiz} (ctr);
+\draw[arr] (ag) -- node[lbl, above]{consulta} (led);
+\draw[arr] (oc) -- node[lbl, above]{verifica} (ctr);
+\draw[arr] (pwa.north) |- (0,2.9) -| node[lbl, above, pos=0.25]{apresentação AnonCreds} (ag.north);
+\draw[arr] (pwa.east |- 0,-0.5) -- node[lbl, above, pos=0.72]{prova de predicado} (9.6,-0.5) -- (oc.north);
+\draw[arr] (pwa.east |- fed) -- node[lbl, above]{$ct$ + \texttt{hash\_ct}} (fed.west);
+\end{tikzpicture}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Relação com a arquitetura de seis camadas}
+\centering
+\vspace*{-0.35cm}
+\includegraphics[height=0.93\textheight]{../figuras/shadowrep_shadownotes.pdf}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Jornada do participante}
+\centering
+\begin{tikzpicture}[scale=0.94, transform shape,
+  fase/.style={draw, rounded corners=4pt, align=center, font=\small, text width=3.0cm, minimum height=3.8cm, anchor=north},
+  arr/.style={-{Latex[length=2.5mm]}, very thick, ufbablue}]
+\node[fase, fill=gray!8]    (a) at (0,0)   {\textbf{1. Inscrição}\\[4pt]\scriptsize JWT de uso único atrelado ao DID da carteira\\[3pt] grupo sorteado: informado ou cego\\[3pt] $\Gamma_0$ sorteado em $[300,450]$};
+\node[fase, fill=green!8]   (b) at (3.75,0) {\textbf{2. Sessões}\\[4pt]\scriptsize QR nas trocas (2 por trabalho)\\[3pt] anotações, perguntas e votos\\[3pt] regra aplicada ao fim de cada trabalho};
+\node[fase, fill=blue!6]    (c) at (7.5,0) {\textbf{3. Encerramento}\\[4pt]\scriptsize raiz de Merkle no contrato\\[3pt] credencial AnonCreds de reputação\\[3pt] opcional: textos cifrados de uso único};
+\node[fase, fill=orange!10] (d) at (11.25,0){\textbf{4. Outros eventos}\\[4pt]\scriptsize predicado ou intervalo AnonCreds\\[3pt] Groth16 verificado por contrato\\[3pt] importação cifrada (votos ponderados)};
+\draw[arr] (a.east |- 0,-1.8) -- (b.west |- 0,-1.8);
+\draw[arr] (b.east |- 0,-1.8) -- (c.west |- 0,-1.8);
+\draw[arr] (c.east |- 0,-1.8) -- (d.west |- 0,-1.8);
+\end{tikzpicture}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Credenciamento: uma conta por pessoa}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+\begin{itemize}
+  \item O sistema de inscrição confere o crachá e emite um \textbf{JWT de uso único}, sem nome nem e-mail.
+  \item Claims: \texttt{jti} (uso único), \texttt{aud} (evento), \texttt{exp} e \texttt{cnf.kid} = \textbf{DID da carteira}.
+  \item A carteira apresenta o JWT e \textbf{assina um desafio} do servidor com a chave do DID.
+  \item Depois: o portal gera $sid$, registra $C_{id} = \pos(sid)$; o servidor sorteia o grupo e $\Gamma_0$.
+\end{itemize}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{block}{O servidor recusa}
+\begin{itemize}\small
+  \item JWT reaproveitado (\texttt{jti} já usado)
+  \item JWT de outra carteira (\texttt{cnf})
+  \item JWT sem a chave do DID
+  \item JWT forjado ou expirado
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Presença: janelas de verificação nas trocas}
+\centering
+\begin{tikzpicture}[x=0.95cm,
+  jan/.style={fill=destaque!25, draw=destaque, rounded corners=2pt, minimum height=0.8cm, minimum width=0.9cm, font=\scriptsize\bfseries},
+  pal/.style={fill=ufbablue!10, draw=ufbablue!60, rounded corners=2pt, minimum height=0.8cm, font=\scriptsize}]
+\node[jan] (j0) at (0,0) {J0};
+\node[pal, minimum width=2.4cm] (t1) at (1.95,0) {T1};
+\node[jan] (j1) at (3.9,0) {J1};
+\node[pal, minimum width=2.4cm] (t2) at (5.85,0) {T2};
+\node[jan] (j2) at (7.8,0) {J2};
+\node[pal, minimum width=2.4cm] (t3) at (9.75,0) {T3};
+\node[jan] (j3) at (11.7,0) {J3};
+\node[font=\scriptsize, align=center, below=0.15cm of j0] {abertura\\T1};
+\node[font=\scriptsize, align=center, below=0.15cm of j1] {enc.\ T1\\abert.\ T2};
+\node[font=\scriptsize, align=center, below=0.15cm of j2] {enc.\ T2\\abert.\ T3};
+\node[font=\scriptsize, align=center, below=0.15cm of j3] {enc.\\T3};
+\draw[decorate, decoration={brace, amplitude=4pt}] ([yshift=4pt]j0.north west) -- ([yshift=4pt]j1.north east)
+  node[midway, above=5pt, font=\scriptsize] {presença em T1: leituras em J0 e J1};
+\end{tikzpicture}
+
+\vspace{0.3cm}
+\begin{itemize}\small
+  \item Cada janela dura cerca de 2 min: QR em \textbf{tela cheia} no projetor, com nonce trocado a cada 30--60~s em intervalos aleatórios.
+  \item \textbf{No mínimo dois QR por trabalho}, de janelas distintas. Uma troca conta como encerramento de um trabalho e abertura do seguinte: \textbf{uma leitura por troca}.
+  \item Duas leituras na mesma janela não contam. Quem lê a abertura e sai no meio não fica presente, e \textbf{o voto dele é descartado}.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Presença: uma sessão por vez e leitura sem fila}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\textbf{Sessão corrente única}
+\begin{itemize}\small
+  \item Ler o QR de outra sala com trabalho em andamento é \textbf{mudança de sala}: pede confirmação e encerra a presença na anterior.
+  \item Depois, votos e publicações na sala anterior são recusados.
+  \item Leitura em outra sala antes de $\Delta_{min}$ (1--2 min): \textbf{deslocamento impossível}.
+  \item \alerta{QR de amigo não dá presença em duas salas}: quem alterna perde o encerramento de uma delas.
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\textbf{Sem fila na frente da tela}
+\begin{itemize}\small
+  \item QR mínimo (nonce + sala): lido da cadeira; TVs laterais em salas grandes.
+  \item Código curto digitável embaixo do QR.
+  \item Portal vibra: ``Ler QR agora''; telão com contagem regressiva.
+  \item Sem rede, o portal guarda o nonce e envia depois.
+\end{itemize}
+\end{column}
+\end{columns}
+
+\vspace{0.3cm}
+{\small\color{gray} Limite: quem não está em sala alguma e recebe o nonce em tempo real ainda obtém presença em \textbf{uma} sala.}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Ciclo de cada trabalho e perguntas anônimas}
+\begin{enumerate}
+  \item \textbf{Aberta} (depois da janela de abertura): anotações, perguntas e votos. O servidor recusa voto no próprio item, voto repetido, voto sem leitura do QR e voto de quem mudou de sala.
+  \item \textbf{Perguntas:} o coordenador projeta o \textbf{Top~$N$}, que o apresentador responde.
+  \item \textbf{Encerrada} (depois da janela de encerramento): o servidor aplica a regra a todas as contas da sessão, contando só avaliações de quem ficou presente.
+\end{enumerate}
+
+\vspace{0.3cm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{block}{Moderação}
+\small Item sinalizado por $\geq 2/3$ de quem o avaliou (mínimo de avaliações) é ocultado, não rende ganho e corta o escore do autor pela metade.
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Dois grupos (sorteio 50/50)}
+\small \textbf{Informados} veem o escore; \textbf{cegos} veem só o rótulo. Como o servidor guarda todos os escores, a diferença é só de interface.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Regra de reputação}
+Escore inteiro de 0 a 1000. Ao encerramento de cada trabalho $p$:
+\begin{align*}
+\Gamma_a &= \lfloor \Gamma\,(1 - \lambda\, d) \rfloor && \text{(decaimento diário)}\\
+\Gamma_b &= \Gamma_a + \pi\,\mathit{pres}_p + c\,\mathit{voto}_p + \textstyle\sum_j \lfloor \delta\,\alpha_j/\beta_p \rfloor + b_{top}\, n_{top} && \text{(ganhos em $p$)}\\
+\Gamma' &= \min\big(1000,\ \Gamma_b \text{ ou } \lfloor \rho\,\Gamma_b \rfloor \text{ se houve item sinalizado}\big) && \text{(penalidade)}
+\end{align*}
+
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.44\textwidth}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+$\tau$ & 300 (limiar boa/ruim)\\
+$\Gamma_0$ & sorteado em $[300, 450]$\\
+$\pi$, $c$ & 3, 3 (presença, curadoria)\\
+$\delta$ & 50 (item aprovado por todos)\\
+$b_{top}$ & 30 (pergunta no Top~$N$)\\
+$\rho$ & $1/2$\\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.53\textwidth}
+\small
+\begin{itemize}
+  \item $d = 1$ só na virada de dia; $\beta_p$: presentes em $p$; $\alpha_j$: votos válidos de cada item.
+  \item $\lambda = G/(\bar\Gamma_0 + G)$, com $G = (\pi + c)\,P_{dia}$: 16,1\% no SBRC, 6\% no piloto.
+  \item Proporcional: quem sorteou 300 e quem sorteou 450 perdem a \textbf{mesma fração}.
+  \item Quem participa de tudo converge para 375; sair no meio custa 6 por trabalho; subir exige contribuições bem avaliadas.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Exemplo: uma sessão com quatro trabalhos}
+\small
+Presentes por trabalho: 40, 38, 30 e 28. Ana é informada ($\Gamma_0 = 380$); Carlos é cego ($\Gamma_0 = 410$) e sai depois de T2.
+
+\vspace{0.2cm}
+\begin{tabular}{@{}lp{7.6cm}p{4.6cm}@{}}
+\toprule
+ & \textbf{Ana} & \textbf{Carlos}\\
+\midrule
+T1 & +6; pergunta no Top~$N$ (+20 +30) $\Rightarrow$ \textbf{436} & presente e votou (+6) $\Rightarrow$ \textbf{416}\\
+T2 & presente e votou (+6) $\Rightarrow$ \textbf{442} & +6; nota (+7) $\Rightarrow$ \textbf{429}\\
+T3 & +6; nota (+15) $\Rightarrow$ \textbf{463} & saiu $\Rightarrow$ \textbf{429}\\
+T4 & presente e votou (+6) $\Rightarrow$ \textbf{469} & \textbf{429}\\
+Dia 2 & decaimento de 16,1\% $\Rightarrow$ \textbf{393} & decaimento de 16,1\% $\Rightarrow$ \textbf{359}\\
+\bottomrule
+\end{tabular}
+
+\vspace{0.15cm}
+{\footnotesize Ganhos dos itens: pergunta de Ana $\lfloor 50\cdot16/40 \rfloor = 20$; nota de Carlos $\lfloor 50\cdot6/38 \rfloor = 7$; nota de Ana $\lfloor 50\cdot9/30 \rfloor = 15$.}
+
+\vspace{0.25cm}
+Ana vê ``393, boa''. Carlos vê só ``boa'' até o encerramento. Os valores são reproduzidos pelo simulador.
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Encerramento do evento}
+\begin{enumerate}
+  \item Para cada conta: folha $\pos(\Gamma, s, C_{id})$ com sal aleatório. O servidor publica no contrato \textbf{só a raiz de Merkle} (imutável por evento) e o hash dos parâmetros da regra.
+  \item Cada participante recebe em privado $(\Gamma, s)$ e o caminho de Merkle da sua folha.
+  \item O emissor (DID no ledger) emite a credencial \textbf{AnonCreds} \texttt{ReputacaoEvento}: \texttt{reputacao}, \texttt{evento}, \texttt{valida\_ate}, \texttt{regra}, \texttt{raiz\_ref}.
+  \item Opcional: credenciais \texttt{ReputacaoCifrada} de uso único, cada uma com o \texttt{hash\_ct} de $ct = \mathrm{Enc}_{pk_F}(\Gamma)$. Quem cifra é o servidor, que já conhece $\Gamma$.
+\end{enumerate}
+
+\vspace{0.2cm}
+\begin{block}{Por que AnonCreds}
+\small Provas de intervalo nativas ($\geq, \leq, >, <$; dois predicados formam um intervalo fechado), sem revelar o valor e sem ligar apresentações. SD-JWT, mdoc e BBS só fazem divulgação seletiva. Exportável num pacote cifrado com senha (link secret, credenciais, abertura e textos cifrados).
+\end{block}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Três usos depois do evento}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.32\textwidth}
+\begin{block}{1. Predicado AnonCreds}
+\small
+Outra instituição pede \texttt{reputacao} $\geq 300$, ou um intervalo como $[350, 400)$.\\[4pt]
+O verificador consulta só a credential definition no ledger.
+\end{block}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{block}{2. Groth16 em contrato}
+\small
+Prova: conheço $(\Gamma, s, sid)$ cuja folha está na raiz publicada, e $\Gamma \geq \tau$.\\[4pt]
+Não revela a folha; o desafio do verificador impede reaproveitar a prova. Cerca de 3 mil restrições, compilado no zkPaaS.
+\end{block}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{block}{3. Importação cifrada}
+\small
+O titular revela só \texttt{hash\_ct} e entrega o $ct$. O evento confere o hash e soma: placar $= \sum_i ct_i$ (votos ponderados pela reputação).\\[4pt]
+Decifra só agregados com votantes suficientes, com $t$ membros.
+\end{block}
+\end{column}
+\end{columns}
+
+\vspace{0.3cm}
+{\small Cada importação usa um texto cifrado de uso único, para que eventos diferentes não liguem o titular pelo hash.}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Quem vê o quê}
+\small
+\begin{tabularx}{\linewidth}{@{}p{2.9cm}LLLL@{}}
+\toprule
+\textbf{Informação} & \textbf{Servidor do evento} & \textbf{Público e colegas} & \textbf{Ledger e contrato} & \textbf{Eventos posteriores}\\
+\midrule
+Nome real & Não (JWT sem nome) & Não & Não & Não\\
+Escore $\Gamma$ & Sim & Não & Não (só a raiz) & Só predicado ou $ct$\\
+Autoria e votos & Sim & Não (pseudônimos) & Não & Não\\
+Presença & Sim & Pseudônimo da sessão & Não & Não\\
+Folha do titular & Sim & Não & Não & Não\\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.3cm}
+\begin{itemize}
+  \item \texttt{hash\_ct} funciona como identificador: por isso, textos cifrados de uso único.
+  \item Decifrar placares com poucos votantes revelaria pesos individuais: exige mínimo de votantes.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Desenho experimental}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\textbf{Medidas por trabalho}
+\begin{itemize}\small
+  \item perguntas enviadas e votadas;
+  \item presentes, saídas da sessão e mudanças de sala;
+  \item comparação entre informados e cegos.
+\end{itemize}
+
+\vspace{0.2cm}
+\textbf{Piloto (seminários do PGCOMP)}
+\begin{itemize}\small
+  \item custos: prova no celular, contrato, credenciais, cifração;
+  \item calibração dos parâmetros e usabilidade;
+  \item dados descritivos (amostra pequena).
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{SBRC: hipóteses}
+\begin{itemize}\small
+  \item \textbf{H1 (on-off):} informados com folga grande saem mais cedo e contribuem menos; cegos não.
+  \item \textbf{H2:} perguntas anônimas aumentam o número de perguntas por trabalho, inclusive nos últimos da sessão.
+  \item \textbf{H3:} prova, verificação e importação terminam em tempo aceitável.
+\end{itemize}
+
+\vspace{0.2cm}
+\textbf{Ética:} submissão ao CEP (Plataforma Brasil) antes do piloto.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Teste de mesa: simulador da jornada}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+Python puro, com a criptografia \textbf{emulada}:
+\begin{itemize}\small
+  \item JWT HS256 real; posse do DID emulada;
+  \item AnonCreds com assinatura HMAC; predicados e intervalos;
+  \item contrato com emissores, raízes imutáveis e verificador;
+  \item circuito de predicado como restrições sobre o corpo;
+  \item FHE aditiva com chave dividida por Shamir.
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{block}{Resultados}
+\small
+\begin{itemize}
+  \item reproduz a tabela de Ana e Carlos;
+  \item placar ponderado decifrado por 3 de 5 = soma das reputações;
+  \item exportação para um aparelho novo;
+  \item \textbf{30 ataques e casos-limite barrados}: JWT reaproveitado, QR de amigo em outra sala, voto de quem saiu no meio, credencial adulterada, prova reaproveitada, texto cifrado trocado\ldots
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Implementação do piloto}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\textbf{Portal web + carteira conectada}
+\begin{itemize}\small
+  \item \textbf{Portal} (Next.js): participante, coordenador e projetor.
+  \item \textbf{Backend} (FastAPI): regra, sessões, controlador do ACA-Py.
+  \item \textbf{ACA-Py do evento}, von-network e servidor de tails.
+  \item \textbf{Carteiras em nuvem} (ACA-Py multi-tenant).
+  \item \textbf{Contrato} (Hardhat/Anvil) e \textbf{circuito} (zkPaaS).
+  \item \textbf{OpenFHE} para os textos cifrados opcionais.
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\textbf{A carteira entra três vezes}
+\begin{enumerate}\small
+  \item credenciamento (conexão DIDComm + JWT);
+  \item login no portal (pedido de prova);
+  \item recebimento da credencial final.
+\end{enumerate}
+
+\vspace{0.2cm}
+\textbf{Passos futuros}
+\begin{itemize}\small
+  \item Bifold oficial no lugar da carteira em nuvem;
+  \item troca de carteira por reemissão;
+  \item RBB no SBRC, se houver permissão.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Próximos passos}
+\begin{enumerate}
+  \item Submeter o projeto ao CEP.
+  \item Levantar o zkPaaS localmente; escrever, compilar e medir o circuito de predicado.
+  \item Escrever o contrato de reputação e testá-lo na rede EVM local.
+  \item Subir von-network e ACA-Py; publicar credential definitions; emitir e verificar credenciais.
+  \item Implementar o portal e o backend do evento.
+  \item Implementar a cifração opcional e a importação federada.
+  \item Conduzir o piloto no PGCOMP; pedir acesso à RBB; preparar o SBRC.
+\end{enumerate}
+
+\vspace{0.4cm}
+\begin{center}
+\alerta{Obrigado!}
+\end{center}
+\end{frame}
+
+\end{document}

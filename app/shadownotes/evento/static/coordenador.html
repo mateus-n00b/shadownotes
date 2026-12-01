@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coordenador ShadowNotes</title>
+<link rel="stylesheet" href="/static/estilo.css">
+</head>
+<body>
+<header><h1>Coordenação · <span id="sid"></span></h1><a class="botao secundario" id="link-proj" target="_blank" style="background:#fff">Abrir projetor</a></header>
+<main>
+  <div class="cartao"><h2>Janela de verificação</h2><div id="janela" class="suave"></div><div id="msg"></div></div>
+  <div class="cartao"><h2>Trabalhos</h2><div id="aps"></div></div>
+  <p class="suave">Fluxo: <b>Abrir</b> o primeiro trabalho (QR de abertura) → palestra → <b>Projetar perguntas</b> →
+  <b>Troca</b> (encerramento deste + abertura do próximo, um único QR) → … → <b>Encerrar</b> o último.
+  O servidor aplica a regra quando a janela de encerramento termina.</p>
+</main>
+<script src="/static/comum.js"></script>
+<script>
+const sid = location.pathname.split("/").pop();
+const H = { "X-Token": parametro("token") };
+$("#sid").textContent = sid;
+$("#link-proj").href = `/projetor/${sid}?token=${encodeURIComponent(parametro("token"))}`;
+
+async function acao(rota, corpo) {
+  try { await api("POST", `/api/coord/${sid}/${rota}`, corpo, H); aviso($("#msg"), ""); }
+  catch (e) { aviso($("#msg"), e.message, "erro"); }
+  atualizar();
+}
+
+async function atualizar() {
+  let e;
+  try { e = await api("GET", `/api/coord/${sid}`, undefined, H); } catch (err) { return aviso($("#msg"), err.message, "erro"); }
+  $("#janela").innerHTML = e.janela
+    ? `<b>${e.janela.id}</b> (${e.janela.tipo}) aberta · ${e.janela.leitores} leitor(es) · fecha em ${segundos(e.janela.fim, e.agora)} s`
+    : "nenhuma janela aberta";
+  const aps = e.apresentacoes;
+  const emAndamento = aps.find((a) => ["aberta", "perguntas"].includes(a.estado));
+  const proxima = aps.find((a) => a.estado === "criada");
+  $("#aps").innerHTML = aps.map((a) => {
+    let botoes = "";
+    if (!e.janela && a === proxima && !emAndamento) botoes += `<button onclick="acao('troca',{abre:'${a.id}'})">Abrir</button>`;
+    if (a === emAndamento) {
+      if (a.estado === "aberta") botoes += `<button class="secundario" onclick="acao('perguntas',{apresentacao:'${a.id}'})">Projetar perguntas</button>
+        <button class="secundario" onclick="acao('surpresa',{apresentacao:'${a.id}'})">Verificação surpresa</button>`;
+      if (!e.janela) botoes += proxima
+        ? `<button onclick="acao('troca',{fecha:'${a.id}',abre:'${proxima.id}'})">Troca → ${proxima.id}</button>`
+        : `<button onclick="acao('troca',{fecha:'${a.id}'})">Encerrar</button>`;
+    }
+    return `<div class="item"><div class="linha"><div><b>${a.id}</b> ${esc(a.titulo)} <span class="etiqueta">${a.estado}</span>
+      <div class="suave">${a.itens} itens · ${a.presentes_ate_agora} presentes${a.resumo ? ` · β=${a.resumo.beta}, descartadas ${a.resumo.avaliacoes_descartadas}` : ""}</div></div>
+      <div class="linha" style="flex:0 0 auto">${botoes}</div></div></div>`;
+  }).join("");
+}
+atualizar(); setInterval(atualizar, 2000);
+</script>
+</body>
+</html>

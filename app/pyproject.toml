@@ -1,0 +1,40 @@
+[project]
+name = "shadownotes"
+version = "0.1.0"
+description = "ShadowNotes: rede social de evento com reputação verificável (piloto PGCOMP)"
+requires-python = ">=3.12"
+license = "GPL-3.0-only"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "httpx>=0.27",
+    "sqlalchemy>=2.0",
+    "pydantic-settings>=2.4",
+    "pyjwt>=2.9",
+    "cryptography>=43",
+    "base58>=2.1",
+    "web3>=7.0",
+    "segno>=1.6",
+]
+
+[project.scripts]
+shadownotes-evento = "shadownotes.evento.app:main"
+shadownotes-carteira = "shadownotes.carteira.app:main"
+shadownotes-implantar = "shadownotes.implantar:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["shadownotes"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = ["integracao: exige von-network, ACA-Py, Anvil e serviço FHE rodando (make up)"]
+addopts = "-m 'not integracao'"

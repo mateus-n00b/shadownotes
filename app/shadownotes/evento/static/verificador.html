@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificador ShadowNotes</title>
+<link rel="stylesheet" href="/static/estilo.css">
+</head>
+<body>
+<header><h1>Usos depois do evento · verificador e evento federado</h1></header>
+<main>
+  <p class="suave">No piloto estes papéis reutilizam o agente do evento. Num cenário real, cada um é outra organização.</p>
+  <div class="cartao"><h2>1. Predicado AnonCreds (sem ver Γ)</h2>
+    <div class="linha"><div><label>Mínimo</label><input id="min" type="number" value="300"></div>
+      <div><label>Máximo (opcional)</label><input id="max" type="number"></div><button id="pedir">Criar pedido</button></div>
+    <div id="pedido"></div></div>
+
+  <div class="cartao"><h2>2. Groth16 no contrato</h2>
+    <p class="suave">A carteira pede um desafio em <code>/api/verificador/groth16/desafio</code>, gera a prova Γ ≥ τ contra a raiz
+      publicada e o verificador chama <code>consumirPredicado</code> no contrato. Use <b>Provar ao contrato</b> na carteira com este endereço.</p>
+    <pre id="contrato"></pre></div>
+
+  <div class="cartao"><h2>3. Evento federado (OpenFHE)</h2>
+    <p class="suave">Participantes entregam pela carteira (<b>Entregar ao evento federado</b>) um texto cifrado cujo hash está numa credencial.
+      O placar soma as reputações cifradas dos votantes e decifra só o agregado.</p>
+    <div id="fed"></div>
+    <p><button id="placar">Decifrar placar com os selecionados</button></p><div id="placar-msg"></div></div>
+</main>
+<script src="/static/comum.js"></script>
+<script>
+let pedidoAtual = null;
+$("#pedir").onclick = async () => {
+  const corpo = { minimo: +$("#min").value };
+  if ($("#max").value) corpo.maximo = +$("#max").value;
+  try {
+    const r = await api("POST", "/api/verificador/anoncreds", corpo);
+    pedidoAtual = r.pedido_id;
+    $("#pedido").innerHTML = `<label>Convite para colar na carteira (${r.etapas} etapa(s))</label><textarea readonly>${esc(r.convite_url)}</textarea><div id="resultado" class="suave">aguardando…</div>`;
+    acompanhar();
+  } catch (e) { aviso($("#pedido"), e.message, "erro"); }
+};
+async function acompanhar() {
+  if (!pedidoAtual) return;
+  const r = await api("GET", `/api/verificador/anoncreds/${pedidoAtual}`);
+  $("#resultado").innerHTML = r.estado === "done" || r.estado === "abandoned"
+    ? `<div class="msg ${r.verificado ? "ok" : "erro"}">${r.verificado ? "Verificado" : "Não verificado"} · revelado: ${esc(JSON.stringify(r.revelado))}</div>`
+    : `estado: ${esc(r.estado)}`;
+  if (!["done", "abandoned"].includes(r.estado)) setTimeout(acompanhar, 1500);
+}
+async function fed() {
+  const ev = await api("GET", "/api/evento");
+  $("#contrato").textContent = JSON.stringify({ verificador_url: location.origin, contrato: ev.contrato, raiz: ev.raiz && ev.raiz.raiz }, null, 1);
+  const f = await api("GET", "/api/federado");
+  $("#fed").innerHTML = f.participantes.length ? f.participantes.map((p) =>
+    `<label><input type="checkbox" value="${esc(p.pseudonimo)}" style="width:auto"> ${esc(p.pseudonimo)} <span class="suave">hash ${esc(p.hash_ct)}…</span></label>`).join("")
+    + `<p class="suave">Mínimo de ${f.min_votantes} votantes para decifrar.</p>` : '<p class="suave">Nenhuma reputação importada ainda.</p>';
+}
+$("#placar").onclick = async () => {
+  const sel = [...document.querySelectorAll("#fed input:checked")].map((x) => x.value);
+  try { const r = await api("POST", "/api/federado/placar", { pseudonimos: sel });
+    aviso($("#placar-msg"), `Soma ponderada de ${r.votantes} votantes: ${r.soma_ponderada}`); }
+  catch (e) { aviso($("#placar-msg"), e.message, "erro"); }
+};
+fed(); setInterval(fed, 8000);
+</script>
+</body>
+</html>

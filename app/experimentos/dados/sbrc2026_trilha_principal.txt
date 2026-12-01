@@ -1,0 +1,417 @@
+
+default-logo
+
+    O EVENTO
+    CHAMADAS
+    EVENTOS
+    PALESTRAS
+    SBRC+
+    PROGRAMAÇÃO
+    INFORMAÇÕES
+    INSCRIÇÕES
+    Português
+        Português
+        English
+
+Trilha Principal
+ST1 - Sessão Técnica 1 - Segurança e Ataques
+
+    Data: 25/05 (segunda-feira)
+    Horário: 14:00 - 15:45
+    Local: Sala 1 (Escola)
+    Moderador: Joao Henrique
+
+    Evasão em Modelos de Detecção de Ameaças de Rede Usando Propriedades do Espaço de Decisão
+    Rafael Dias Campos, Michele Nogueira Lima, Marcio Costa Santos
+    Ataques de Envenenamento de Rótulos contra a Detecção de Zero-Day em Sistemas de Detecção de Intrusão Colaborativos
+    Giovanni Siervo, Maria Eduarda Sanchez Chessio, Silvio Quincozes, Vagner Ereno Quincozes, Celio Albuquerque, Diego Passos, Daniel Mossé
+    Uma Análise Comparativa de Algoritmos de Machine Learning e Explicabilidade para Detecção de Intrusão de Redes
+    Jhonatas Gomes Ribeiro, Igor Bezerra Reis, Jurandir C. Lacerda Jr
+    Um Arcabouço de Classificação em Conjunto Aberto com Adaptação via Retreino Dinâmico para Detecção de Intrusão
+    Giovanna Vieira Souza, Fernando Nakayama, Michele Nogueira Lima
+    Um Middleware Markoviano Incremental para Detecção de Anomalias em Sistemas de Controle de Acesso Físico
+    lucas morais, Vinícius Gonçalves, Fabio Lucio Lopes de Mendonca, Rodolfo Ipolito Meneguette, Francisco Airton Silva, Geraldo Rocha
+
+ST2 - Sessão Técnica 2 - Quântica/PQC
+
+    Data: 25/05 (segunda-feira)
+    Horário: 14:00 - 15:45
+    Local: Sala 2 (Escola)
+    Moderador: Raimundo J de A Macêdo
+
+    QKD Health Index: Roteamento eBGP Sensível ao Estado de Enlaces Quânticos em Data Centers
+    Jaqueline pereira da silva, Eduardo Mobilon, Joseana Macêdo Fechine, Edmar Candeia Gurjão
+    QFL-Adaptive: Uma Abordagem Hıbrida de Aprendizado Federado Quantico Personalizado e Resiliente
+    Rómulo Walter Condori Bustincio, Edgar Condori Pozo, Ricardo Hancco Ancori, Francisco Airton Silva, Allan Mariano de Souza, Luiz Fernando Bittencourt
+    SCOPE: Segurança Quântica Sensível ao Contexto para Aprendizado Federado, Além do Superdimensionamento na Alocação de Chaves QKD
+    Adriano Maia, Isys Nogueira de Sant’Anna, Marcus Elias Silva Freire, Thiago Luigi Marinho de Mello, Bruno Tardiole Kuehne, Bruno Guazzelli Batista, Dionisio Leite, Maycon Peixoto
+    Criptografia Pós-Quântica para IoT: Avaliação de Algoritmos em Dispositivos Embarcados
+    Gustavo Teixeira, Bruno Guazzelli Batista, Otávio Gomes
+    Uma Extensão Pós-Quântica Híbrida para o Protocolo Matrix: Avaliação Experimental e Impacto Sistêmico
+    Marcos Dantas Ortiz, Vinícius Lagrota, José Gilvan Rodrigues Maia, Rodrigo Pacheco, Paulo Antonio Leal Rego
+    HALO: Uma Abordagem Quântica para Privacidade Diferencial com Robustez Geométrica e Alta Utilidade
+    Adriano Maia, Isys Nogueira de Sant’Anna, Marcus Elias Silva Freire, Thiago Luigi Marinho de Mello, Fêlipe Rosário de Araújo, Anderson Tomkelski, João Marcelo Silva Souza, Bruno Pereira Santos, Cassio Vinicius Serafim Prazeres, Gustavo B. Figueiredo, Maycon Peixoto.
+
+ST3 - Sessão Técnica 3 - 5G e redes sem fio
+
+    Data: 25/05 (segunda-feira)
+    Horário: 14:00 - 15:45
+    Local: Sala 3 (Escola)
+    Moderador: Augusto José Venâncio Neto
+
+    Escalonamento de Recursos de Rádio para Suporte ao Aprendizado Federado em Redes 5G
+    Renan Rodrigues de Oliveira, Luan Oliveira, Carlos Eduardo santos, Kleber Vieira Cardoso, Antonio Oliveira-Jr
+    Multi-Task Learning Architectures for Joint Interference Detection and KPI Prediction in 5G Networks
+    Mina kaviani, Jurandy Almeida, Ricardo Souza, Fábio Luciano Verdi <verdi@ufscar.br>
+    Intento, logo programo: Uma camada de agentes para traduzir prompts em chamadas para a API de operações do núcleo 5G
+    Rafael chaves, Rebeca Cabral, João Paulo Esper, Rafael Rodrigues Silva, Kleber Vieira Cardoso, Leandro C. de Almeida, Ruan Delgado Gomes, Fábio Luciano Verdi
+    CAIROS: Controle Adaptativo do aprendIzado fedeRadO em redes Sem fio
+    Lucas Airam C. de Souza, Nadjib Achir, Miguel Elias Mitre Campista, Luis Henrique Maciel Kosmalski Costa
+    LLM-Driven Observability for Private 5G Networks: A Modular Platform for Industrial Environments
+    Maria Patricio, Vitor Pamplona, Luis Kilmer Silva Bernardo, Rilbert Lima da Silva, Michel Coura Dias, Ruan Delgado Gomes
+
+ST4 - Sessão Técnica 4 - Segurança e ataques
+
+    Data: 25/05 (segunda-feira)
+    Horário: 15:50 - 17:35
+    Local: Sala 1 (Escola)
+    Moderador: Paulo Rego
+
+    Detecção de Ataques na Borda da Rede com Embeddings de Séries Temporais
+    Gabriel Violante, Felipe Melo, Fernando Nakayama, Michele Nogueira Lima
+    TRACE-NET: A Pipeline for Network Traffic–Based Attack Detection and Explanation
+    Roberta Viola, Michele Nogueira Lima, Adriano Alonso Veloso
+    Detecção de Ataques de Phishing por Meio de Modelos de Linguagem
+    Pedro Mikhael, João Victor Dos Santos, Mozar Braga, Francisco Nobre, Alex Trajano, Rafael Lopes Gomes
+    Uma ferramenta adaptativa para detecção de ataques Cross-Site Scripting no lado do cliente
+    Isabela Alves, Júlia Souza, Dalbert Matos Mascarenhas, Igor Monteiro Moraes
+    Cybersecurity in the CAN Protocol: A Systematic Mapping of Attacks and Vulnerabilities in Practical Scenarios
+    Amanda Kasat Baltor, Kalinka Regina Lucas Jaquie Castelo Branco
+
+ST5 - Sessão Técnica 5 - Multimídia e redes sociais
+
+    Data: 25/05 (segunda-feira)
+    Horário: 15:50 - 17:35
+    Local: Sala 2 (Escola)
+    Moderador: Glauber Dias Goncalves
+
+    Avaliação de Estimadores de Largura de Banda e Impactos em Aplicações de Vídeo 360º em Tempo Real
+    Públio Elon Correa da Silva, Fábio Luciano Verdi
+    Análise do impacto da qualidade de rede na experiência do jogador em jogos de realidade virtual
+    Victor Gabriel Araujo Barbosa, Daniel Henriques, Vinicius R Oliveira, Sérgio Carneiro, Ricardo Carminati de Mello, Paulo Henrique Lopes Rettore, Jose-Marcos Nogueira, Daniel Fernandes Macedo
+    Usando Representações Não Supervisionadas Para Extração de Características Em Grafos em Dados de Redes Sociais
+    Erick Nascimento, Ivo Pimenta, Marcello Lee, Janaina Ribeiro, Thelmo P. de Araujo, Rafael Lopes Gomes
+    Em Direção ao Realismo Espacial: Um Modelo de Mobilidade Humana Baseado em Small World In Motion e OpenStreetMap
+    Edgar Oliveira, Rodolfo Ipolito Meneguette, Gustavo B. Figueiredo, Maycon Peixoto, Cassio Vinicius Serafim Prazeres, Paulo Henrique Lopes Rettore, Bruno Pereira Santos
+    Análise do uso de Modelos de Linguagem de Grande Escala na Geração de Códigos para Simulação de Redes utilizando o Mininet WI-FI
+    Antonio Cruz, Vinícius Almeida, Paulo Henrique Lopes Rettore, Bruno Pereira Santos
+
+ST6 - Sessão Técnica 6 - Redes Veiculares e Drones
+
+    Data: 25/05 (segunda-feira)
+    Horário: 15:50 - 17:35
+    Local: Sala 3 (Escola)
+    Moderador: Alexandre Heideker
+
+    PRINCE: A Proactive Client Selection in Federated Learning for Connected and Autonomous Vehicles
+    Amanda Lopes, John Sousa, Lucas de Lima Bastos, Lucas de Sousa Pacheco, Iago Medeiros, Denis Rosário, Eduardo Coelho Cerqueira
+    ORION: Escalonamento de Tarefas baseado em Otimização Multiobjetivo para Nuvens Veiculares
+    Matheus Ramos Esteves, Bruno Kimura, Maycon Peixoto, Geraldo Rocha, Leandro Villas, Allan Mariano de Souza, Joahannes Bruno Dias da Costa
+    Drones-DT: Gerenciamento Dinâmico de Frotas de Drones Representados por Gêmeos Digitais
+    José Miqueias, Lucas Lopes, Iure de Sousa Fé, Jonas César Gomes Nunes, Luiz Fernando Bittencourt, Juliano Araujo Wickboldt, Francisco Airton Silva
+    An Opportunistic Key Exchange Scheme for Location Information Sharing on UAV Networks Resilient to MiM Attacks
+    Agnaldo de Souza Batista, Vinicius Trindade Dias Abel, Aldri Luiz dos Santos
+    Leveraging Multicast Primitives for Highly Available Replication in Drone Swarms
+    João Victor Nascimento, André Vitor Oliveira Brito, Ewerton Monteiro Salvador, Jiayi Chen, Tassay Onofre, Guthemberg Silvestre, Emmanuel Lochin
+
+ST7 - Sessão Técnica 7 - DDoS
+
+    Data: 26/05 (terça-feira)
+    Horário: 10:15 - 12:00
+    Local: Sala 1 (Escola)
+    Moderador: Jose Marcos S. Nogueira
+
+    Uma Comparação de Ferramentas Open Source de CLI para Geração de Ataques DDoS em Ambientes de Internet
+    Arthur Guimarães Ferreira, Carlos Alberto Pedroso, Aldri Luiz dos Santos, Agnaldo de Souza Batista
+    Detecção de Ataques DDoS em Tempo de Execução baseado em Modelo Transformer Otimizado por Chunks
+    Gustavo Pereira, Euclides Peres Farias Junior, Anderson Begamini Neira, Michele Nogueira Lima
+    Ataques DoS Mitigados por Autoscaling: Uma Abordagem Analítica para Avaliar Sistemas Multicamadas
+    Francisco Airton Silva, Iure de Sousa Fé, Leonel Feitosa Correia, Paulo Antonio Leal Rego, Bruno Nogueira
+    Degradação de Desempenho de Contramedidas Estáticas a Ataques de Negação de Serviço de Baixo Volume
+    Bruno Santos, Ian Vilar Bastos, Igor Monteiro Moraes
+    Auditable Flood Attack Detection using Isolation Forest with Decision Predicate Graphs
+    Eron Ponce Pereira, Bruno Bogaz Zarpelão, Sylvio Barbon Junior
+
+ST8 - Sessão Técnica 8 - Físico-enlace e ótica
+
+    Data: 26/05 (terça-feira)
+    Horário: 10:15 - 12:00
+    Local: Sala 2 (Escola)
+    Moderador: Alex Vieira
+
+    NOAH: Protocolo Hibrido e Adaptativo de Codificação de Rede para Comunicação por Luz Visível
+    Douglas Silva, Vítor Carvalho, Kristtopher Kayo Coelho, Matheus Nogueira Moreira, Marcos Augusto Menezes Vieira, Alex Borges Vieira, Luiz Filipe Menezes Vieira, José Augusto Miranda Nacif
+    Latency-Aware Routing and Multidimensional Optical Resource Allocation for CF-RAN over SDM-EON
+    Adriel Rodrigues, Daniel Macêdo Batista, Helder Oliveira
+    Capacidade de um Enlace Óptico com um Número Finito de Fontes Ópticas sob Tráfego Uniforme
+    Rodrigo Campos Bortoletto, Helio Waldman, Vinícius Ferreira de Souza, Lucas de Oliveira Alves Mauricio
+    Enforcing Service Stability for WebAssembly Extended Reality Workloads at the Edge A Quality of Service Aware Orchestration Framework
+    Gustavo Jardim, Cristiano Bonato Both, Matheus Lucas, Kleber Vieira Cardoso, Sand Luz Correa, Bruno Oliveira Silvestre, Fábio Luciano Verdi
+    Melhorando a Eficiência Energética na Execução de LLMs via Controle de Potência de GPUs Orientado por SLAs
+    Alex Trajano, Crislane Costa, Francisco Nobre, Rafael Lopes Gomes
+
+ST9 - Sessão Técnica 9 - Aprendizado federado
+
+    Data: 26/05 (terça-feira)
+    Horário: 10:15 - 12:00
+    Local: Sala 3 (Escola)
+    Moderador: Edmundo Madeira
+
+    An Experimental Framework for Studying Non-IID Data in Federated Learning for Network Telemetry
+    Johny Marques Borges Ribeiro, Konstantinos Vandikas, Maria Valéria Marquezini, Christian Rothenberg, Rafael Pasquini
+    ASTRA: Adaptive Student-Teacher Method for Robust Aggregation and Client Drift Reduction in Federated Learning
+    João Victor Feio Gonçalves, John Sousa, Rafael Veiga, Lucas de Lima Bastos, Lucas de Sousa Pacheco, Iago Medeiros, Denis Rosário, Eduardo Coelho Cerqueira
+    Agente K-alibra: Estratégia para Seleção de K-Clientes em Aprendizado Federado autônoma
+    Rafael de Oliveira Jarczewski, Eduardo Coelho Cerqueira, Antonio Alfredo Ferreira Loureiro, Leandro Villas, Allan Mariano de Souza
+    Seleção de Clientes Federados usando Aprendizado por Reforço Multiagente
+    Marcelo Zwetsch, Guilherme Thomaz, Miguel Elias Mitre Campista
+    Modelo de Predição de Perda de Propagação do Sinal de Ondas Sub-6GHz Utilizando Aprendizado Profundo e Dados Visuais Geoespaciais
+    Caio Peixoto Galdino, Pedro Henrique Cruz Caminha, Rodrigo de Souza Couto
+
+ST10 - Sessão Técnica 10 - Edge e cloud
+
+    Data: 26/05 (terça-feira)
+    Horário: 14:00 - 15:45
+    Local: Sala 1 (Escola)
+    Moderador: Everton Cavalcante
+
+    Self-Distributing Systems in the Wild: An Experimental Study on a Real-world Edge-Cloud Continuum Platform
+    Matheus Avila Naspolini, Alison R Panisson, Jim Lau, Martín Vigil, Luiz Fernando Bittencourt, Roberto Rodrigues-Filho
+    Da Sinapse à Borda com MI-X: Escoltando o Usuário no Edge-Cloud-Continuum
+    Rodrigo Almeida Bezerra, Luiz Fernando Bittencourt, Leandro Villas, Maycon Peixoto
+    Análise de Vulnerabilidades em Configurações Padrão de Serviços em Provedores de Computação em Nuvem
+    Caroline Braga, Dalbert Matos Mascarenhas, Igor Monteiro Moraes
+    Comparative Performance Analysis of IaC Tools for Deploying Containerized SDN Topologies in Cloud Environments
+    Vitor Reiel Moura de Lima, Arthur de Castro Callado, Michel Sales, Enyo Gonçalves
+    VORTEX: Descarregamento de Dados Sensível à Latência ao Longo do Contínuo Edge-Cloud para Veículos Autônomos Conectados
+    Mariese Conceição Alves dos Santos, João Fernandes, Thiago Luigi Marinho de Mello, António Grilo, Maycon Peixoto
+
+ST11 - Sessão Técnica 11 - IoT
+
+    Data: 26/05 (terça-feira)
+    Horário: 14:00 - 15:45
+    Local: Sala 2 (Escola)
+    Moderador: Edson Camargo
+
+    IoT-TSim: A Lightweight Discrete-Event Simulator for Gateway Queueing and Processing Dynamics in IoT
+    Melissa Alves, Vandirleya Barbosa, Eduardo Coelho Cerqueira, Denis Rosário, Iure de Sousa Fé, Ermeson Andrade, Francisco Airton Silva
+    Controle Interoperável no Contínuo Computacional de IoT com Agentes de IA
+    Dener Ottolini Silva, Alexandre Heideker, Ednaldo José Ferreira, Carlos Kamienski, Reinaldo Bianchi
+    Orquestração de dispositivos IoT em cenários complexos com interação humana baseada em LLMs
+    Augusto de Oliveira Perin, Marcus Vinícius Araújo Pinto, Raimundo Jose de Araujo Macedo, Bruno Pereira Santos, Maycon Peixoto, Gustavo B. Figueiredo, Cassio Vinicius Serafim Prazeres
+    Um Novo Módulo Arquitetural de Controle Centralizado com DRL para Redes IoT Densas sem Bateria Baseadas em Retroespalhamento Ambiente
+    Edwardes Galhardo, Carlos Becker Westphall, Antonio Oliveira-Jr
+    On the Scale Transition of Event-Driven IoT Architectures: An Experimental Evaluation
+    Cairo Mateus Neves Ribeiro, Júlio Cézar Estrella
+
+ST12 - Sessão Técnica 12 - Segurança, anonimato e privacidade
+
+    Data: 26/05 (terça-feira)
+    Horário: 14:00 - 15:45
+    Local: Sala 3 (Escola)
+    Moderador: Aldri Luiz dos Santos
+
+    Mascaramento por Agrupamento e Rotulagem com LLMs para Compartilhamento de Datasets de Incidentes em Redes
+    Breno Manhaes, Guilherme Thomaz, Miguel Elias Mitre Campista
+    Além de um Único Retrato: Análise Temporal da Exposição de Usuários em Dados de Mobilidade
+    Lucas Felix, Vinícius da Fonseca Vieira, Anne Josiane Kouam, Alexandre G. Evsukoff, Nadjib Achir, Aline C. Viana, Jussara Almeida
+    Anonimização de Traços Wi-Fi com Controle do K-Anonimato em Ambientes de Execução Confiável
+    Pedro V. Rubinstein, Fernando Silva, Guilherme Thomaz, Miguel Elias Mitre Campista, Luis Henrique Maciel Kosmalski Costa
+    Perturbação Controlada de Autovetores em PCA para Preservação de Privacidade em Dados Sensíveis
+    Ivo Pimenta, Kaynan santos Freitas, Evellin Moura, Erick Nascimento, Fabio Augusto Faria, Rafael Lopes Gomes
+    Bedlam: a proof-of-concept for oblivious distributed learning with a bulleting board
+    Andreis Purim, Witor Matheus Alves de Oliveira, Allan Mariano de Souza
+
+ST13 - Sessão Técnica 13 - Edge e cloud
+
+    Data: 26/05 (terça-feira)
+    Horário: 15:50 - 17:35
+    Local: Sala 1 (Escola)
+    Moderador: Roberto Filho
+
+    Offloading Adaptativo em Redes Neurais com Saídas Antecipadas: Equilíbrio e Compartilhamento de Recursos Através de Multi-Armed Bandits
+    Ricardo Silva, Roberto Gonçalves Pacheco, Heudson Mirandola, Daniel Sadoc Menasche
+    Agregação Dinâmica de Enlaces e Redistribuição de Fluxos em Redes SDN Híbridas
+    William Lima Reiznautt, Nelson Fonseca
+    K8s-DT: Um Gêmeo Digital do Kubernetes Baseado em Modelos Estocásticos
+    Iure de Sousa Fé, Luiz Fernando Bittencourt, Paulo Romero Martins Maciel, Francisco Airton Silva
+    Representação Baseada em Grafos de Infraestrutura como Código: Possibilitando o Raciocínio Semântico para Sistemas Conteinerizados
+    Guilherme Soares, Lucas Schafer Vrielink, Juliano Araujo Wickboldt, Jeferson Campos Nobre, Lisandro Zambenedetti Granville
+    Chaos-K8s: Avaliação Sistemática de Disponibilidade em Clusters Kubernetes
+    Jonas César Gomes Nunes, Iure de Sousa Fé, Lucas Lopes, José Miqueias, Elias P. Duarte Jr., Francisco Airton Silva
+
+ST14 - Sessão Técnica 14 - IoT
+
+    Data: 26/05 (terça-feira)
+    Horário: 15:50 - 17:35
+    Local: Sala 2 (Escola)
+    Moderador: Francisco Airton Silva
+
+    Avaliação de Inferência em Edge AI sob Restrições Embarcadas em um Sistema Robótico Simulado Baseado na Internet das Coisas Robóticas
+    Kelton Dias, João Pedro Santos Rodrigues, Eric Rohmer, Felipe Augusto Oliveira Mota
+    Agrupamentos em Redes IIoT Baseados em Q-Learning Resilientes à Falhas de Quebra de Enlace
+    Carlos Alberto Pedroso, Aldri Luiz dos Santos, Vitor Nogueira
+    LoRA-SL: Low-Rank Adaptation for Continual Split Learning
+    Mateus Carmo de Oliveira, Heitor Henrique da Silva, Camilo Henrique Martins dos Santos, Carlos R. Senna, Allan Mariano de Souza, Luiz Fernando Bittencourt
+    FADR-MLP Lite: Compact Neural Adaptive Data Rate for Mobile LoRaWAN
+    Fernando Jorge Vieira Santos, Thiago Allisson Ribeiro da Silva, Geraldo Abrantes Sarmento Neto, Isaac Ramos, Alex Ferreira, Anderson Leonardo Sanches, José Valdemir dos Reis Junior
+    Dimensionamento Control-Aware de Controladores Compartilhados em Ambientes de Borda Kubernetes para Sistemas IIoT
+    Marcelo A. C. Fernandes
+
+ST15 - Sessão Técnica 15 - Aprendizado Federado
+
+    Data: 26/05 (terça-feira)
+    Horário: 15:50 - 17:35
+    Local: Sala 3 (Escola)
+    Moderador: Miguel Elias M. Campista
+
+    Aprendizado Federado Hierárquico: Uma Perspectiva Analítica com Redes de Petri Estocásticas
+    Israel Araujo, Luis Guilherme Silva, Francinaldo Barbosa, Iure de Sousa Fé, Geraldo Rocha, Francisco Airton Silva
+    Modelagem e Otimização do Aprendizado Federado para Justiça do Nível de Energia em Redes Sem Fio
+    Guilherme Thomaz, Miguel Elias Mitre Campista
+    Aprendizado Federado com Geração de Embeddings para Controle da Heterogeneidade Estatística
+    Gustavo Guaragna, Joahannes Bruno Dias da Costa, Leandro Villas, Allan Mariano de Souza
+    Do Aprendizado Centralizado ao Federado: O Que Acontece com a Explicabilidade dos Modelos?
+    Daniel Ribeiro Trindade, Eduardo Zambon, Rodolfo S Villaca, Diego Roberto Colombo Dias, Giovanni Comarela
+    AoI-U: Uma Análise do Trade-off entre Fairness Temporal e Utilidade Estatística na Seleção de Clientes em Aprendizado Federado
+    Andher Santana, Geraldo Rocha
+
+ST16 - Sessão Técnica 16 - Blockchain
+
+    Data: 27/05 (quarta-feira)
+    Horário: 10:15 - 12:00
+    Local: Sala 1 (Escola)
+    Moderador: Antonio Augusto Rocha
+
+    Uma Arquitetura Descentralizada para Aprendizado Federado Baseada em Blockchain: Um Estudo de Caso sobre Mecanismos de Consenso
+    Francinaldo Barbosa, Luis Guilherme Silva, Iure de Sousa Fé, Israel Araujo, Alex Borges Vieira, Geraldo Rocha, Francisco Airton Silva
+    Adaptive Block Size and Block Timeout for Hyperledger Fabric Networks
+    Ericksulino Moura, Ramon Abreu, Francisco Airton Silva, Glauber Dias Gonçalves, Allan Edgard Silva Freitas, André C. B. Soares
+    Detecção de Oportunidades de Sanduíche MEV via Grafo de Fluxo de Controle de Contratos Inteligentes
+    Josué Campos, Aline Cristina Santos Silva, Cleidimar L. dos Passos, Glauber Dias Gonçalves, Alex Borges, José Augusto Miranda Nacif
+    Detecção de vulnerabilidades em bytecodes de contratos inteligentes no Ethereum via embeddings do CodeBERT
+    Pedro Oliveira, Heder Bernardino, Saulo Moraes Villela, Edelberto Franco Silva, Jairo Francisco de Souza, Alex Borges Vieira
+    CLEVeR: Aprimorando a Eleição de Líderes de Cluster em Redes AD Hoc
+    Vinicius Brito de Jesus, Lucas Mascarenhas Almeida, Weslei Santos, Joahannes Bruno Dias da Costa, Geraldo Rocha, Maycon Peixoto
+
+ST17 - Sessão Técnica 17 - Desempenho
+
+    Data: 27/05 (quarta-feira)
+    Horário: 10:15 - 12:00
+    Local: Sala 2 (Escola)
+    Moderador: Lucas Bondan
+
+    A Comparative Performance Study of the Matrix /sync Endpoint on Synapse and Tuwunel
+    Windson Viana, Francisco Airton Silva, Francisco Gomes, Michel Sales, Roberto Ivo, Fernando Antonio Mota Trinta, Rossana M. de C. Andrade, José Macedo, Vinícius Lagrota, Rodrigo Pacheco, Paulo Antonio Leal Rego
+    Characterization of Mobile Augmented Reality Tasks Supported by Edge Computing Resources
+    Karlla Chaves Rodrigues, Kleber Vieira Cardoso, Sand Luz Correa
+    Framework para Verificação e Validação Experimental de Configurações de Rede Geradas por LLMs
+    Cristiano da Silveira Colombo, Magnos Martinello
+    Performance Analysis and Refactoring of the Synapse Reference Server through Observability
+    Francisco Gomes, Francisco Airton Silva, Michel Sales, Windson Viana, Fernando Antonio Mota Trinta, Rossana M. de C. Andrade, José Macedo, Vinícius Lagrota, Rodrigo Pacheco, Paulo Antonio Leal Rego
+    Análise Empírica do Desempenho do Tráfego em Nível de Fluxo em Enlaces de Internet via Satélite LEO
+    Ricardo Araujo de Souza Filho, Lucca Vieira Chatack, Igor Monteiro Moraes, Nicollas Rodrigues de Oliveira, Diogo Menezes Ferrazani Mattos
+
+ST18 - Sessão Técnica 18 - SDN e programabilidade
+
+    Data: 27/05 (quarta-feira)
+    Horário: 10:15 - 12:00
+    Local: Sala 3 (Escola)
+    Moderador: Joao Henrique
+
+    Desafios de Escalabilidade e Resiliência em SDN sob Mobilidade: Uma Análise Exploratória do OpenFlow
+    Md Ashk Rezwan, Edgar dos Santos Oliveira, Paulo Henrique Lopes Rettore, Clayson Celes, Bruno Pereira Santos, Jose-Marcos Nogueira, Rodolfo Ipolito Meneguette
+    Uma Abordagem Declarativa e Modular para Adaptação Dinâmica da Camada de Enlace de Redes Heterogêneas
+    Cleber Araujo, Leobino Nascimento Sampaio
+    Should we care about coexistence in L4S? Assessing round-trip time significance and low-latency for all
+    Eduardo Freitas, Maria Eduarda Veras, Assis Tiago de Oliveira Filho, Judith Kelner, Djamel Sadok
+    When ECN Lies: Unfairness and Exploitation in L4S Architectures
+    Lucas Jaiel de Sousa Correia, Alireza Shirmarz, Fábio Luciano Verdi, Paulo Ditarso Maciel Jr., Leandro C. de Almeida
+
+Sessão Técnica - Best Papers
+
+    Data: 27/05 (quarta-feira)
+    Horário: 14:00 - 15:45
+    Local: Auditório Liane Tarouco
+    Moderador: Luciano Gaspary
+
+    Agente VAMOS! Planejamento de Rotas Veiculares Cientes de Contexto Semântico com Agentes de LLM
+    Carnot Braun, Daniel Ludovico Guidoni, Eduardo Coelho Cerqueira, Joahannes Bruno Dias da Costa, Leandro Villas, Allan Mariano de Souza
+    FC-DT: Otimização Proativa de Recursos em Ambientes Névoa-Nuvem com Suporte de Gêmeos Digitais
+    Lucas Lopes, José Miqueias, Iure de Sousa Fé, Jonas César Gomes Nunes, Luiz Fernando Bittencourt, José Valdemir dos Reis Junior, Francisco Airton Silva
+    FedAvg-FHEMK: Aprendizado Federado Seguro com Criptografia Homomórfica Multi-Chave Eficiente
+    Gabriel Rosa, Hilder Vitor Lima Pereira
+    On the Limits of Automated Root Cause Analysis in Network Virtualization Scenarios using Language Models
+    Ana Beatriz L. Romero, Pedro Carmo, Assis Tiago de Oliveira Filho, Judith Kelner, Djamel Sadok
+    Unsupervised DDoS Detection in High-Speed Networks: An Evaluation Using Real Transit Provider Data
+    Murilo Chianfa, Rodrigo Miani, Bruno Bogaz Zarpelão
+
+ST19 - Sessão Técnica 19 - Roteamento e transporte
+
+    Data: 28/05 (quinta-feira)
+    Horário: 14:00 - 15:45
+    Local: Sala 1 (Escola)
+    Moderador: Carlos Kamienski
+
+    RRAP: Um Algoritmo Integrado de Roteamento, Alocação de Recursos e Proteção com Diferenciação de Serviço em SDM-EONs
+    Rafael Silva Lopes, Denis Rosário, Eduardo Coelho Cerqueira, Helder Oliveira
+    TRACE: Traceroute-based Internet Route change Analysis with Ensemble Learning
+    Raul Suzuki Borge, Rodrigo Moreira, Larissa Ferreira Rodrigues Moreira, Pedro Damaso, Flavio de Oliveira Silva
+    Recomendação de rotas consciente de QoE com Atenção e Comunicação
+    Rosana de Oliveira Santos, Ciro Macedo, Carlos Eduardo Santos, Antonio Oliveira Jr.
+    Detecting Route Changes from RTT Measurements using XGBoost and Feature Engineering
+    Thiago Prado de Azevedo Andrade, Bruno Llacer Trotti, Daniel Sadoc Menasche
+    Flex-Cubic: A Runtime-Adaptive Loss-Tolerant TCP Cubic
+    Pedro Paulo Pecolo Filho, Moises Ribeiro, Magnos Martinello, Guilherme Miguel
+
+ST20 - Sessão Técnica 20 - Predição e classificação
+
+    Data: 28/05 (quinta-feira)
+    Horário: 14:00 - 15:45
+    Local: Sala 2 (Escola)
+    Moderador: Rafael Lopes
+
+    Predição Iterativa de Vazão de Rede Utilizando Uma Abordagem de Janelas Deslizantes combinada com Imputação de Dados Dinâmica
+    Maria Clara Ferreira, Maria de Lourdes Melo Linhares de Brito, Ariel Portela, Ivo Pimenta, Thelmo P. de Araujo, Rafael Lopes Gomes
+    Predição de Atraso Alto em Infraestruturas de Rede com Redes Neurais de Grafos
+    Janaina Ribeiro, Francisco Nobre, Maria de Lourdes Melo Linhares de Brito, Maria Clara Ferreira, Ismael De Castro, Rafael Lopes Gomes
+    Symbolic Flow Representation Based on the First-M Packets for Early Traffic Classification
+    Marcelo A. C. Fernandes
+    Between Packets and Predictions: Analyzing the Overhead of In-Network Machine Learning in Programmable Switches
+    Caio Luiz L. T. Silva, Icaro M. da Silva, Thiago Gouveia da Silva, Leandro C. de Almeida
+    Ember: Asynchronous Dynamic Data Serving for PyTorch Distributed Training
+    Patrick Araujo, Fábio Ramos, Jhonata Costa, Mario Pauo Drumond, José Augusto Miranda Nacif
+
+ST21 - Sessão Técnica 21 - Gerenciamento de redes
+
+    Data: 28/05 (quinta-feira)
+    Horário: 14:00 - 15:45
+    Local: Sala 3 (Escola)
+    Moderador: Lisandro Granville
+
+    Tronco: Um Operador Genético para Remapeamento de Serviços de Rede Sensível ao Histórico
+    Guilherme Werneck de Oliveira, Elias P. Duarte Jr., Vinícius Fülber Garcia
+    Aprendizado por Reforço Distribuído para Otimização da Vazão em Redes TSCH
+    Vanessa Silva, Guilherme Milanez, Marcos Augusto Menezes Vieira, Luiz Filipe Menezes Vieira, José Augusto Miranda Nacif
+    Alocação de Blocos de Recursos em Redes Sem Fio Considerando Fatiamento de Rede e Comunicação D2D Utilizando Aprendizado por Reforço Profundo
+    Hudson Henrique de Souza Lopes, Flávio Henrique Teles Vieira
+    C2N: Bridging CAMARA Service APIs and 3GPP Core Network Exposure Function
+    Rafael Rodrigues Silva, João Paulo Esper, Leandro C. de Almeida, Fábio Luciano Verdi, Kleber Vieira Cardoso
+    IMPA: Novo algoritmo para atribuição de potência de forma adaptativa em SDM-EONs
+    Jordana Bezerra França, Alexandre Cardoso Fontinele, André C. B. Soares, Uriel Pinheiro Mori, Iallen Gábio Sousa Santos
+
+Praia do Forte Convention Center
+Você pode entrar em contato conosco pelo e-mail:
+sbrc2026@gmail.com
+Instagram
+Linkedin

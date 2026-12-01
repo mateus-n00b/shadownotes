@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organizador ShadowNotes</title>
+<link rel="stylesheet" href="/static/estilo.css">
+</head>
+<body>
+<header><h1>Organização · ShadowNotes</h1><span id="fase" class="etiqueta" style="color:#fff"></span></header>
+<main>
+  <div class="cartao"><h2>Chave do organizador</h2>
+    <div class="linha"><input id="chave" type="password"><button id="usar">Usar</button></div>
+    <p class="suave">Fica só nesta aba (sessionStorage).</p></div>
+  <div id="msg"></div>
+
+  <div class="cartao"><h2>Convites</h2>
+    <div class="linha"><input id="qtd" type="number" value="10" min="1" max="1000"><button id="convites">Gerar códigos</button></div>
+    <pre id="codigos" class="oculto"></pre></div>
+
+  <div class="cartao"><h2>Nova sessão</h2>
+    <div class="linha"><div><label>Id</label><input id="s-id" placeholder="S1"></div>
+      <div><label>Nome</label><input id="s-nome"></div><div><label>Sala</label><input id="s-sala"></div>
+      <div><label>Dia</label><input id="s-dia" type="number" value="1"></div>
+      <div><label>Bloco (horário; igual nas paralelas)</label><input id="s-bloco" placeholder="25/05 14:00"></div></div>
+    <label>Trabalhos (um por linha)</label><textarea id="s-aps"></textarea>
+    <p><button id="sessao">Criar sessão</button></p><div id="links"></div></div>
+
+  <div class="cartao"><h2>Fases</h2>
+    <div class="linha"><button id="iniciar">Iniciar evento</button><button class="secundario" id="dia">Virar dia</button>
+      <button class="secundario" id="encerrar">Encerrar evento</button><button class="secundario" id="reemitir">Reemitir faltantes</button></div>
+    <pre id="encerramento" class="oculto"></pre></div>
+
+  <div class="cartao"><h2>Painel</h2><div id="painel"></div>
+    <p><a class="botao secundario" id="metricas" href="#">Baixar métricas (JSON)</a></p></div>
+</main>
+<script src="/static/comum.js"></script>
+<script>
+let chave = "";
+try { chave = sessionStorage.getItem("sn_org") || ""; } catch (_) {}
+$("#chave").value = chave;
+const H = () => ({ "X-Chave-Organizador": chave });
+async function org(m, rota, corpo) {
+  try { const r = await api(m, rota, corpo, H()); aviso($("#msg"), ""); return r; }
+  catch (e) { aviso($("#msg"), e.message, "erro"); throw e; }
+}
+$("#usar").onclick = () => { chave = $("#chave").value; try { sessionStorage.setItem("sn_org", chave); } catch (_) {} painel(); };
+$("#convites").onclick = async () => {
+  const r = await org("POST", "/api/org/convites", { quantidade: +$("#qtd").value });
+  $("#codigos").textContent = r.codigos.join("\n"); $("#codigos").classList.remove("oculto");
+};
+$("#sessao").onclick = async () => {
+  const r = await org("POST", "/api/org/sessoes", { id: $("#s-id").value, nome: $("#s-nome").value, sala: $("#s-sala").value,
+    dia: +$("#s-dia").value, bloco: $("#s-bloco").value || null, apresentacoes: $("#s-aps").value.split("\n").map((x) => x.trim()).filter(Boolean) });
+  $("#links").innerHTML += `<div class="msg ok">${esc(r.sessao)}: <a href="${r.link_coordenador}" target="_blank">coordenador</a> ·
+    <a href="${r.link_projetor}" target="_blank">projetor</a> <span class="suave">(guarde os links: os tokens não são exibidos de novo)</span></div>`;
+};
+$("#iniciar").onclick = async () => { await org("POST", "/api/org/fase", { fase: "andamento" }); painel(); };
+$("#dia").onclick = async () => { if (confirm("Aplicar o decaimento diário em todas as contas?")) { await org("POST", "/api/org/virar-dia"); painel(); } };
+$("#encerrar").onclick = async () => {
+  if (!confirm("Encerrar o evento? Publica a raiz no contrato e emite as credenciais. Não tem volta.")) return;
+  await org("POST", "/api/org/encerrar-evento"); acompanhar();
+};
+$("#reemitir").onclick = async () => { const r = await org("POST", "/api/org/reemitir"); aviso($("#msg"), JSON.stringify(r)); };
+$("#metricas").onclick = async (ev) => {
+  ev.preventDefault();
+  const r = await org("GET", "/api/org/metricas");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(r, null, 1)], { type: "application/json" }));
+  a.download = "shadownotes-metricas.json"; a.click();
+};
+async function acompanhar() {
+  const p = await org("GET", "/api/org/encerramento");
+  $("#encerramento").textContent = JSON.stringify(p, null, 1); $("#encerramento").classList.remove("oculto");
+  if (p.etapa !== "concluído" && !p.falha) setTimeout(acompanhar, 1500); else painel();
+}
+async function painel() {
+  if (!chave) return;
+  let p; try { p = await api("GET", "/api/org/painel", undefined, H()); } catch (e) { return aviso($("#msg"), e.message, "erro"); }
+  $("#fase").textContent = `fase: ${p.fase} · dia ${p.dia}`;
+  const linhas = [["Contas", `${p.contas} (${Object.entries(p.grupos).map(([g, n]) => `${g}: ${n}`).join(", ")})`],
+    ["Com conexão DIDComm", p.com_conexao], ["Optaram por cifrar", p.optaram_cifrar],
+    ["Convites usados", `${p.convites.usados}/${p.convites.total}`], ["Leituras (por código)", `${p.leituras} (${p.leituras_por_codigo})`],
+    ["Recusas", JSON.stringify(p.recusas)], ["Mudanças de sala", p.mudancas_de_sala],
+    ["Itens / avaliações", `${p.itens} / ${p.avaliacoes}`], ["Reputação média (boa)", `${p.reputacao.media ?? "–"} (${p.reputacao.boa})`],
+    ["Emissões", JSON.stringify(p.emissoes)]];
+  $("#painel").innerHTML = `<table>${linhas.map(([k, v]) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join("")}</table>
+    <h2 style="margin-top:12px">Apresentações</h2><table><tr><th>Id</th><th>Estado</th><th>Presentes</th><th>Itens</th><th>Descartadas</th></tr>
+    ${p.apresentacoes.map((a) => `<tr><td>${a.id}</td><td>${a.estado}</td><td>${a.presentes ?? "–"}</td><td>${a.itens ?? "–"}</td><td>${a.avaliacoes_descartadas ?? "–"}</td></tr>`).join("")}</table>`;
+}
+painel(); setInterval(() => { if (!document.hidden) painel(); }, 10000);
+</script>
+</body>
+</html>

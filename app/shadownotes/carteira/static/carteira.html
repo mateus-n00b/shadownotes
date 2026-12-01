@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carteira ShadowNotes</title>
+<style>
+:root { --fundo:#f4f6f5; --cartao:#fff; --texto:#1c2421; --suave:#5c6862; --borda:#d9dfdc; --primaria:#1d6b52; --pt:#fff; --erro:#b3261e; --ok:#1d7a46; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --fundo:#111614; --cartao:#1a211e; --texto:#e3e9e6; --suave:#98a59f; --borda:#2b3530; --primaria:#5cc29d; --pt:#0b1511; --erro:#f08a82; --ok:#5cc28a; } }
+* { box-sizing: border-box; }
+body { margin:0; font:16px/1.45 system-ui, sans-serif; background:var(--fundo); color:var(--texto); }
+header { background:var(--primaria); color:var(--pt); padding:12px 16px; display:flex; gap:12px; align-items:center; }
+header h1 { font-size:18px; margin:0; flex:1; }
+main { max-width:820px; margin:0 auto; padding:16px; }
+.cartao { background:var(--cartao); border:1px solid var(--borda); border-radius:10px; padding:14px 16px; margin-bottom:14px; }
+.cartao h2 { font-size:16px; margin:0 0 8px; }
+.suave { color:var(--suave); font-size:14px; }
+button { font:inherit; border:1px solid var(--primaria); background:var(--primaria); color:var(--pt); padding:7px 12px; border-radius:8px; cursor:pointer; }
+button.sec { background:transparent; color:var(--primaria); }
+input, textarea { font:inherit; width:100%; padding:8px 10px; border:1px solid var(--borda); border-radius:8px; background:var(--fundo); color:var(--texto); }
+label { display:block; margin:8px 0 4px; font-size:14px; color:var(--suave); }
+.linha { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.linha > input { flex:1; min-width:160px; }
+.item { border-top:1px solid var(--borda); padding:10px 0; } .item:first-child { border-top:0; }
+code, pre { font-size:12px; word-break:break-all; white-space:pre-wrap; }
+.msg { padding:10px 12px; border-radius:8px; margin:8px 0; border:1px solid var(--borda); }
+.msg.erro { color:var(--erro); border-color:var(--erro); } .msg.ok { color:var(--ok); border-color:var(--ok); }
+.etq { font-size:12px; padding:2px 8px; border:1px solid var(--borda); border-radius:99px; color:var(--suave); }
+.oculto { display:none; }
+</style>
+</head>
+<body>
+<header><h1>Carteira ShadowNotes</h1><span id="quem"></span><button class="sec oculto" id="sair" style="background:var(--pt)">Sair</button></header>
+<main>
+  <div id="msg"></div>
+  <div id="entrar" class="cartao">
+    <h2>Entrar ou criar carteira</h2>
+    <p class="suave">Carteira em nuvem do piloto (ACA-Py multi-tenant). Use um apelido; nenhum dado pessoal é pedido.</p>
+    <label>Apelido (3 a 32: letras minúsculas, números, . _ -)</label><input id="apelido" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <label>Senha (8+ caracteres)</label><input id="senha" type="password" autocomplete="current-password">
+    <div class="linha" style="margin-top:10px"><button id="b-entrar">Entrar</button><button class="sec" id="b-criar">Criar carteira</button></div>
+  </div>
+
+  <div id="app" class="oculto">
+    <div class="cartao"><h2>Identidade</h2>
+      <label>DID (para a inscrição)</label><code id="did"></code>
+      <label>Compromisso de conta C_id = Poseidon(sid)</label><code id="cid" class="suave"></code></div>
+
+    <div class="cartao"><h2>Credenciar no evento</h2>
+      <label>Endereço do portal</label><input id="portal" value="http://localhost:8100">
+      <label>Token de inscrição (JWT)</label><textarea id="jwt"></textarea>
+      <p><button id="b-cred">Credenciar</button></p>
+      <p class="suave">Abre a conexão DIDComm com o agente do evento, assina o desafio com o seu DID e entrega o C_id.</p></div>
+
+    <div class="cartao"><h2>Eventos</h2><div id="eventos"></div></div>
+
+    <div class="cartao"><h2>Pedidos de prova</h2>
+      <div class="linha"><input id="convite" placeholder="cole o convite do verificador (URL com ?oob=)"><button id="b-convite">Receber</button></div>
+      <div id="pendencias"></div></div>
+
+    <div class="cartao"><h2>Credenciais</h2><div id="creds"></div></div>
+
+    <div class="cartao"><h2>Exportar</h2>
+      <p class="suave">Pacote cifrado com a sua senha: sid, aberturas e textos cifrados. As credenciais AnonCreds em si ficam no agente
+        (a portabilidade delas é por reemissão, prevista para depois do piloto).</p>
+      <button id="b-exportar">Baixar pacote</button></div>
+
+    <div class="cartao"><h2>Diário</h2><div id="diario" class="suave"></div></div>
+  </div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+function aviso(t, tipo = "ok") { $("#msg").innerHTML = t ? `<div class="msg ${tipo}">${esc(t)}</div>` : ""; }
+async function api(m, rota, corpo) {
+  const r = await fetch(rota, { method: m, headers: { "Content-Type": "application/json" },
+    body: corpo === undefined ? undefined : JSON.stringify(corpo), credentials: "same-origin" });
+  let d = null; try { d = await r.json(); } catch (_) {}
+  if (!r.ok) { const e = new Error((d && (d.erro || d.detail && JSON.stringify(d.detail))) || `erro ${r.status}`); e.status = r.status; throw e; }
+  return d;
+}
+async function tentar(f, ok) { try { const r = await f(); if (ok) aviso(typeof ok === "function" ? ok(r) : ok); await carregar(); return r; } catch (e) { aviso(e.message, "erro"); } }
+
+$("#b-entrar").onclick = () => tentar(() => api("POST", "/api/sessao", { apelido: $("#apelido").value, senha: $("#senha").value }));
+$("#b-criar").onclick = () => tentar(() => api("POST", "/api/titulares", { apelido: $("#apelido").value, senha: $("#senha").value }), "Carteira criada.");
+$("#sair").onclick = () => tentar(() => api("POST", "/api/sessao/sair"));
+$("#b-cred").onclick = () => tentar(() => api("POST", "/api/eventos/credenciar", { portal_url: $("#portal").value, jwt: $("#jwt").value.trim() }),
+  (r) => `Credenciado em ${r.evento_id}: conta ${r.cid} (grupo ${r.grupo}).`);
+$("#b-convite").onclick = () => tentar(() => api("POST", "/api/convites", { url: $("#convite").value.trim() }), "Convite recebido.");
+$("#b-exportar").onclick = async () => {
+  const senha = prompt("Senha da carteira para cifrar o pacote:"); if (!senha) return;
+  const r = await tentar(() => api("POST", "/api/exportar", { senha }), "Pacote gerado.");
+  if (!r) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([r.pacote], { type: "application/json" })); a.download = "shadownotes-pacote.json"; a.click();
+};
+
+async function portal(ev) { const r = await tentar(() => api("POST", `/api/eventos/${ev}/portal`)); if (r) window.open(r.url, "_blank"); }
+const abertura = (ev) => tentar(() => api("POST", `/api/eventos/${ev}/abertura`), (r) => `Abertura recebida: ${r.textos_cifrados} texto(s) cifrado(s).`);
+const groth = (ev) => {
+  const url = prompt("Endereço do verificador:", "http://localhost:8100"); if (!url) return;
+  const tau = +prompt("Limiar τ:", "300");
+  tentar(() => api("POST", "/api/provas/groth16", { evento_id: ev, verificador_url: url, tau }),
+    (r) => r.aceito ? `Contrato aceitou Γ ≥ ${tau} (prova em ${r.prova_ms} ms, gas ${r.gas}).` : `Rejeitada: ${r.motivo}`);
+};
+const federado = (ev) => {
+  const url = prompt("Endereço do evento federado:", "http://localhost:8100"); if (!url) return;
+  tentar(() => api("POST", "/api/federado/importar", { evento_id: ev, federado_url: url }), (r) => `Importado como ${r.pseudonimo}.`);
+};
+const aceitar = (id) => tentar(() => api("POST", `/api/pendencias/${id}/aceitar`), "Apresentação enviada.");
+const recusar = (id) => tentar(() => api("POST", `/api/pendencias/${id}/recusar`), "Pedido recusado.");
+
+async function carregar() {
+  let eu; try { eu = await api("GET", "/api/eu"); } catch (e) { eu = null; }
+  $("#entrar").classList.toggle("oculto", !!eu); $("#app").classList.toggle("oculto", !eu); $("#sair").classList.toggle("oculto", !eu);
+  if (!eu) { $("#quem").textContent = ""; return; }
+  $("#quem").textContent = eu.apelido; $("#did").textContent = eu.did; $("#cid").textContent = eu.c_id;
+  $("#eventos").innerHTML = eu.eventos.map((v) => `<div class="item"><b>${esc(v.evento_id)}</b> <span class="suave">conta ${esc(v.cid)} · ${esc(v.portal_url)}</span>
+    <div class="linha" style="margin-top:6px"><button onclick="portal('${v.evento_id}')">Abrir portal do evento</button>
+      <button class="sec" onclick="abertura('${v.evento_id}')">Buscar abertura</button>
+      ${v.tem_material ? `<button class="sec" onclick="groth('${v.evento_id}')">Provar ao contrato</button>
+      <button class="sec" onclick="federado('${v.evento_id}')">Entregar ao evento federado</button>` : ""}</div></div>`).join("")
+    || '<p class="suave">Nenhum evento ainda.</p>';
+  $("#pendencias").innerHTML = eu.pendencias.map((p) => `<div class="item"><b>${esc(p.nome)}</b>
+    <div class="suave">revela: ${esc(p.revela.join(", ") || "nada")} · prova sem revelar: ${esc(p.predicados.join("; "))}</div>
+    <div class="linha" style="margin-top:6px"><button onclick="aceitar('${p.pres_ex_id}')">Aceitar</button><button class="sec" onclick="recusar('${p.pres_ex_id}')">Recusar</button></div></div>`).join("")
+    || '<p class="suave">Nenhum pedido pendente.</p>';
+  $("#creds").innerHTML = eu.credenciais.map((c) => `<div class="item"><span class="etq">${esc(c.tipo)}</span> ${c.usada ? '<span class="etq">usada</span>' : ""}
+    <pre>${esc(JSON.stringify(c.atributos, null, 1))}</pre></div>`).join("") || '<p class="suave">Nenhuma credencial (chegam no encerramento do evento).</p>';
+  $("#diario").innerHTML = eu.diario.map((d) => `<div>${new Date(d.em * 1000).toLocaleTimeString()} · ${esc(d.acao)}</div>`).join("");
+}
+carregar(); setInterval(() => { if (!document.hidden) carregar(); }, 6000);
+</script>
+</body>
+</html>

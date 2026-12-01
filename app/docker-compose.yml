@@ -1,0 +1,131 @@
+# Infraestrutura do piloto ShadowNotes (tudo local).
+#
+# Inclui uma von-network própria (4 nós Indy num container, IP fixo 172.30.77.10
+# numa rede docker dedicada, alcançável do host sem publicar as portas 9701-9708)
+# e o navegador do ledger em http://localhost:9010. O IP fixo da rede docker não
+# muda quando o IP do host muda (o que derruba o consenso de uma von-network
+# gerada com o IP da máquina).
+# O Anvil (rede EVM local) e os serviços Python rodam no host (ver Makefile).
+#
+# Os agentes usam a rede do host para que os endpoints DIDComm (localhost:8130 e
+# localhost:8230), os nós da von-network e os webhooks fiquem acessíveis sem NAT.
+x-acapy: &acapy
+  image: ghcr.io/openwallet-foundation/acapy-agent:py3.12-1.2-lts
+  network_mode: host
+  restart: unless-stopped
+
+services:
+  von-nos:
+    image: von-network-base
+    container_name: sn-von-nos
+    command: ./scripts/start_nodes.sh
+    environment:
+      IP: 172.30.77.10
+      LOG_LEVEL: info
+    networks:
+      sn-von:
+        ipv4_address: 172.30.77.10
+    volumes:
+      - sn-von-nos:/home/indy/ledger
+    restart: unless-stopped
+
+  von-web:
+    image: von-network-base
+    container_name: sn-von-web
+    command: bash -c 'sleep 15 && ./scripts/start_webserver.sh'
+    environment:
+      IP: 172.30.77.10
+      REGISTER_NEW_DIDS: "True"
+      LEDGER_INSTANCE_NAME: shadownotes
+      LEDGER_SEED: 000000000000000000000000Trustee1
+    networks:
+      - sn-von
+    ports:
+      - "9010:8000"
+    volumes:
+      - sn-von-web:/home/indy/ledger
+    depends_on: [von-nos]
+    restart: unless-stopped
+
+  acapy-evento:
+    <<: *acapy
+    container_name: sn-acapy-evento
+    volumes:
+      - sn-acapy-evento:/home/aries/.acapy_agent
+    command: >
+      start
+      --label "ShadowNotes Evento"
+      --inbound-transport http 0.0.0.0 8130
+      --outbound-transport http
+      --endpoint http://localhost:8130
+      --admin 0.0.0.0 8131
+      --admin-api-key ${SN_ACAPY_API_KEY:-dev-acapy-evento}
+      --genesis-url ${SN_GENESIS_URL:-http://localhost:9010/genesis}
+      --wallet-type askar-anoncreds
+      --wallet-name sn-evento
+      --wallet-key ${SN_ACAPY_EVENTO_WALLET_KEY:-dev-chave-carteira-evento}
+      --auto-provision
+      --seed ${SN_ACAPY_EVENTO_SEED:-shadownotes-evento-seed-00000001}
+      --webhook-url http://localhost:8100/webhooks/${SN_SEGREDO_WEBHOOK:-dev-webhook}
+      --auto-accept-invites
+      --auto-accept-requests
+      --auto-respond-credential-request
+      --auto-verify-presentation
+      --auto-ping-connection
+      --preserve-exchange-records
+      --log-level info
+
+  acapy-carteiras:
+    <<: *acapy
+    container_name: sn-acapy-carteiras
+    volumes:
+      - sn-acapy-carteiras:/home/aries/.acapy_agent
+    command: >
+      start
+      --label "ShadowNotes Carteiras"
+      --inbound-transport http 0.0.0.0 8230
+      --outbound-transport http
+      --endpoint http://localhost:8230
+      --admin 0.0.0.0 8231
+      --admin-api-key ${SN_CARTEIRA_ACAPY_API_KEY:-dev-acapy-carteiras}
+      --genesis-url ${SN_GENESIS_URL:-http://localhost:9010/genesis}
+      --wallet-type askar-anoncreds
+      --wallet-name sn-carteiras
+      --wallet-key ${SN_ACAPY_CARTEIRAS_WALLET_KEY:-dev-chave-carteira-base}
+      --auto-provision
+      --multitenant
+      --multitenant-admin
+      --jwt-secret ${SN_ACAPY_CARTEIRAS_JWT:-dev-jwt-carteiras}
+      --auto-accept-invites
+      --auto-accept-requests
+      --auto-respond-credential-offer
+      --auto-store-credential
+      --auto-ping-connection
+      --preserve-exchange-records
+      --log-level info
+
+  fhe:
+    build: ./fhe
+    image: shadownotes-fhe:dev
+    container_name: sn-fhe
+    ports:
+      - "8300:8300"
+    volumes:
+      - sn-fhe:/dados
+    environment:
+      FHE_MEMBROS: "3"
+      FHE_FEDERACAO: federacao-sbrc
+    restart: unless-stopped
+
+networks:
+  sn-von:
+    ipam:
+      config:
+        - subnet: 172.30.77.0/24
+
+volumes:
+  sn-von-nos:
+  sn-von-web:
+  sn-acapy-evento:
+  sn-acapy-carteiras:
+  sn-fhe:

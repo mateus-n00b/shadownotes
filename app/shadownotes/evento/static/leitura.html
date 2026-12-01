@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leitura do QR</title>
+<link rel="stylesheet" href="/static/estilo.css">
+</head>
+<body>
+<header><h1>ShadowNotes · presença</h1></header>
+<main>
+  <div class="cartao"><h2>Registrando a leitura…</h2><div id="msg"></div>
+    <p><a class="botao" href="/">Ir para o portal</a></p></div>
+</main>
+<script src="/static/comum.js"></script>
+<script>
+// O QR do telão aponta para /l/<nonce>: a câmera do celular abre esta página,
+// que envia o nonce com o cookie de sessão do portal.
+const nonce = location.pathname.split("/").pop();
+async function ler(confirmar) {
+  try {
+    const r = await api("POST", "/api/leituras", { nonce, confirmar_mudanca: confirmar });
+    const alvos = r.alvos.map((a) => `${a.apresentacao} (${a.papel})`).join(", ");
+    aviso($("#msg"), r.repetida ? "Este QR já estava registrado." : `Presença registrada na sessão ${r.sessao}: ${alvos}.`);
+  } catch (e) {
+    if (e.status === 401) return aviso($("#msg"), "Entre no portal pela sua carteira e leia o QR de novo.", "erro");
+    if (e.dados && e.dados.erro === "sem_confirmacao" && confirm(e.message)) return ler(true);
+    aviso($("#msg"), e.message, "erro");
+  }
+}
+ler(false);
+</script>
+</body>
+</html>

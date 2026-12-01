@@ -1,0 +1,174 @@
+
+== Credenciamento (variante B1, decaimento λ=16.1% ao dia)
+  Serviço        conta 305b25a988… criada; grupo sorteado: informado
+  Serviço        C0=188990f8c8… do informado aceito (Γ0 desconhecido do serviço)
+  Ana            PWA sorteou Γ0=380 no aparelho e provou Γ0 ∈ [300, 450]
+  Serviço        conta 2b37b61c7c… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=2cad6bdf87… e prova Inicio
+  Ana            teste de mesa: Γ0 fixado em 380 (em vez de sorteado) para reproduzir a tabela
+  Carlos         teste de mesa: Γ0 fixado em 410 pelo serviço; Carlos não sabe o valor
+  Serviço        conta 09b3ba8063… criada; grupo sorteado: informado
+  Serviço        C0=2f923d1419… do informado aceito (Γ0 desconhecido do serviço)
+  Serviço        conta 29e674f491… criada; grupo sorteado: informado
+  Serviço        C0=112e3e09a2… do informado aceito (Γ0 desconhecido do serviço)
+  Serviço        conta 196beb6a52… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=1750cc108b… e prova Inicio
+  Serviço        conta 0ae8fae489… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=1fc9cabaaf… e prova Inicio
+  Serviço        conta 1d87f1498d… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=14e6fb0f2f… e prova Inicio
+  Serviço        conta 2b7aa91f90… criada; grupo sorteado: informado
+  Serviço        C0=10f6f8400f… do informado aceito (Γ0 desconhecido do serviço)
+  Serviço        conta 143583801f… criada; grupo sorteado: informado
+  Serviço        C0=140f72529d… do informado aceito (Γ0 desconhecido do serviço)
+  Serviço        conta 2207fa916f… criada; grupo sorteado: informado
+  Serviço        C0=239d1c9915… do informado aceito (Γ0 desconhecido do serviço)
+  Serviço        conta 0b9e9c8e8a… criada; grupo sorteado: informado
+  Serviço        C0=224af9232a… do informado aceito (Γ0 desconhecido do serviço)
+  Serviço        conta 133efe2df0… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=145f6ede55… e prova Inicio
+  Serviço        conta 0744bc0bfa… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=1d15f4822f… e prova Inicio
+  Serviço        conta 2b55708f83… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=2221e916fe… e prova Inicio
+  Serviço        conta 1696e70485… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=18791ad24a… e prova Inicio
+  Serviço        conta 2f6ddd554e… criada; grupo sorteado: informado
+  Serviço        C0=22ee6d430c… do informado aceito (Γ0 desconhecido do serviço)
+  Serviço        conta 2904297d97… criada; grupo sorteado: informado
+  Serviço        C0=2d8da8a999… do informado aceito (Γ0 desconhecido do serviço)
+  Serviço        conta 0030f03568… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=0488a1b357… e prova Inicio
+  Serviço        conta 11f637eacc… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=16ba99eaa5… e prova Inicio
+  Serviço        conta 15355ef137… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=283f73ebb2… e prova Inicio
+  Serviço        conta 16e1c16e50… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=296a80348b… e prova Inicio
+  Serviço        conta 14e52a5fac… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=093745e4f7… e prova Inicio
+  Serviço        conta 2bb2b955cd… criada; grupo sorteado: informado
+  Serviço        C0=2d07f2fdb0… do informado aceito (Γ0 desconhecido do serviço)
+  Serviço        conta 0a30cd310b… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=15af06458f… e prova Inicio
+  Serviço        conta 232453997b… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=2bde90f8ac… e prova Inicio
+  Serviço        conta 0cfab1dc7a… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=2316904c9f… e prova Inicio
+  Serviço        conta 08590ae1e6… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=1ea1d15cef… e prova Inicio
+  Serviço        conta 071f782024… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=085717ffc5… e prova Inicio
+  Serviço        conta 2c0d3c962e… criada; grupo sorteado: informado
+  Serviço        C0=0662f14fe3… do informado aceito (Γ0 desconhecido do serviço)
+  Serviço        conta 23b8c65e87… criada; grupo sorteado: informado
+  Serviço        C0=19c51f0545… do informado aceito (Γ0 desconhecido do serviço)
+  Serviço        conta 0d28eef6f6… criada; grupo sorteado: informado
+  Serviço        C0=2cc34b8cdf… do informado aceito (Γ0 desconhecido do serviço)
+  Serviço        conta 00b17737bd… criada; grupo sorteado: informado
+  Serviço        C0=203604d11d… do informado aceito (Γ0 desconhecido do serviço)
+  Serviço        conta 1ad0af4115… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=0b45891aae… e prova Inicio
+  Serviço        conta 12e70a58ca… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=142a29f8af… e prova Inicio
+  Serviço        conta 1782e0fa9c… criada; grupo sorteado: informado
+  Serviço        C0=23d33967fd… do informado aceito (Γ0 desconhecido do serviço)
+  Serviço        conta 1d6fadf0ca… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=22e84c2e9b… e prova Inicio
+  Serviço        conta 05760fb4ad… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=2affb10e37… e prova Inicio
+  Serviço        conta 246bd76024… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=1425070d26… e prova Inicio
+  Serviço        conta 028a3eb8a2… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=012c6099e8… e prova Inicio
+  Serviço        conta 17021e3428… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=11ccff429f… e prova Inicio
+  Balcão         38 figurantes credenciados (grupos sorteados)
+
+== T1 (sessão S1, trabalho 1)
+  Serviço        T1 aberta: 16 rotações do QR (30–60 s); ct BFV publicado (≈385 KiB)
+  Ana            leu o QR em t=275s (b_i=278e49da11…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Ana            leu o QR em t=487s (b_i=1dab5860e5…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Carlos         leu o QR em t=300s (b_i=1278c1a94a…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Carlos         leu o QR em t=424s (b_i=24ff5978af…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Ana            publicou pergunta como anon-15ee; marca t_k=2392f3139e… + prova Autoria
+  Carlos         votou anonimamente em anon-3fd5; nullifier=070983b6a3…
+  Ana            votou anonimamente em anon-867c; nullifier=145fdcd03d…
+  Coordenador    T1: Top 3 projetado: anon-15ee (16 votos), anon-3fd5 (6 votos), anon-ba1f (4 votos)
+  Coordenador    T1 encerrada; votos congelados; raiz dos nullifiers publicada
+  Ana            reivindicou o crédito de curadoria (prova Credito, sem revelar o item)
+  Carlos         reivindicou o crédito de curadoria (prova Credito, sem revelar o item)
+  Serviço        T1: β=40; 40 registros publicados (só os hashes são públicos)
+  Ana            aplicou T1: Γ 380 → 436 (prova Transicao; serviço vê só C 188990f8c8… → 2157557cd8…)
+  Serviço        gerou e aceitou 25 provas Transicao dos cegos (custódia)
+
+== T2 (sessão S1, trabalho 2)
+  Serviço        T2 aberta: 16 rotações do QR (30–60 s); ct BFV publicado (≈385 KiB)
+  Ana            leu o QR em t=159s (b_i=1f4a31a52f…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Ana            leu o QR em t=515s (b_i=0003985d14…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Carlos         leu o QR em t=59s (b_i=2e3c1f0db8…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Carlos         leu o QR em t=484s (b_i=207b05ea04…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Carlos         publicou nota como anon-06bc; marca t_k=0fc199180e… + prova Autoria
+  Ana            votou anonimamente em anon-98ce; nullifier=0a6657176c…
+  Carlos         votou anonimamente em anon-98ce; nullifier=23de339a3a…
+  Coordenador    T2: Top 3 projetado: nenhuma pergunta
+  Coordenador    T2 encerrada; votos congelados; raiz dos nullifiers publicada
+  Ana            reivindicou o crédito de curadoria (prova Credito, sem revelar o item)
+  Carlos         reivindicou o crédito de curadoria (prova Credito, sem revelar o item)
+  Serviço        T2: β=38; 40 registros publicados (só os hashes são públicos)
+  Ana            aplicou T2: Γ 436 → 442 (prova Transicao; serviço vê só C 2157557cd8… → 0f43faecc0…)
+  Serviço        gerou e aceitou 25 provas Transicao dos cegos (custódia)
+
+== T3 (sessão S1, trabalho 3)
+  Serviço        T3 aberta: 15 rotações do QR (30–60 s); ct BFV publicado (≈385 KiB)
+  Carlos         saiu da sessão: não lê o QR de T3 nem de T4
+  Ana            leu o QR em t=71s (b_i=222df5d82d…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Ana            leu o QR em t=617s (b_i=17d2689415…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Ana            publicou nota como anon-15ee; marca t_k=06c3bcc3e7… + prova Autoria
+  Ana            votou anonimamente em anon-4935; nullifier=1b339b5258…
+  Coordenador    T3: Top 3 projetado: nenhuma pergunta
+  Coordenador    T3 encerrada; votos congelados; raiz dos nullifiers publicada
+  Ana            reivindicou o crédito de curadoria (prova Credito, sem revelar o item)
+  Serviço        T3: β=30; 40 registros publicados (só os hashes são públicos)
+  Ana            aplicou T3: Γ 442 → 463 (prova Transicao; serviço vê só C 0f43faecc0… → 2814c8c6f1…)
+  Serviço        gerou e aceitou 25 provas Transicao dos cegos (custódia)
+
+== T4 (sessão S1, trabalho 4)
+  Serviço        T4 aberta: 16 rotações do QR (30–60 s); ct BFV publicado (≈385 KiB)
+  Ana            leu o QR em t=265s (b_i=23944ac217…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Ana            leu o QR em t=580s (b_i=106b27defb…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Ana            votou anonimamente em anon-b90b; nullifier=22cd548286…
+  Coordenador    T4: Top 3 projetado: nenhuma pergunta
+  Coordenador    T4 encerrada; votos congelados; raiz dos nullifiers publicada
+  Ana            reivindicou o crédito de curadoria (prova Credito, sem revelar o item)
+  Serviço        T4: β=28; 40 registros publicados (só os hashes são públicos)
+  Ana            aplicou T4: Γ 463 → 469 (prova Transicao; serviço vê só C 2814c8c6f1… → 04bd3a6e07…)
+  Serviço        gerou e aceitou 25 provas Transicao dos cegos (custódia)
+
+== Virada de dia
+  Serviço        virada para o dia 2: registro de decaimento para todas as 40 contas
+  Ana            aplicou dia2: Γ 469 → 393 (prova Transicao; serviço vê só C 04bd3a6e07… → 239e6b8f3d…)
+  Serviço        gerou e aceitou 25 provas Transicao dos cegos (custódia)
+
+== Balcão de brindes (prova de reputação boa)
+  Ana            tela do PWA: escore=393, rótulo=boa
+  Verificador    Ana: boa
+  Carlos         tela do PWA: rótulo=boa (sem número)
+  Verificador    Carlos: boa
+
+== Conferência com a tabela da proposta
+  Ana            T1=436  T2=442  T3=463  T4=469  dia 2=393   ✓ confere
+  Carlos         T1=416  T2=429  T3=429  T4=429  dia 2=359   ✓ confere
+
+== Provas geradas por circuito (emuladas)
+  Autoria            13 provas
+  Credito           136 provas
+  Inicio             40 provas
+  Presenca          272 provas
+  Rotulo              2 provas
+  Transicao         200 provas
+  Voto              136 provas
+  Nota           o número real de restrições R1CS virá da compilação no zkPaaS
+  Tráfego B1     ct recebido pelos agentes: 51.1 MiB (1.28 MiB por participante)
+
+RESULTADO: todas as conferências passaram

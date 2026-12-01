@@ -1,0 +1,115 @@
+
+== Preparação
+  Serviço        conta 206a82b29f… criada; grupo sorteado: informado
+  Serviço        C0=1b92864a6b… do informado aceito (Γ0 desconhecido do serviço)
+  Ana            PWA sorteou Γ0=380 no aparelho e provou Γ0 ∈ [300, 450]
+  Serviço        conta 06316406a0… criada; grupo sorteado: informado
+  Serviço        C0=0659e4654b… do informado aceito (Γ0 desconhecido do serviço)
+  Bia            PWA sorteou Γ0=400 no aparelho e provou Γ0 ∈ [300, 450]
+  Serviço        conta 2fcfc467e6… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=199d22b4ba… e prova Inicio
+  Serviço        conta 29b8720cd2… criada; grupo sorteado: informado
+  Serviço        C0=0217d3d607… do informado aceito (Γ0 desconhecido do serviço)
+  Dani           PWA sorteou Γ0=350 no aparelho e provou Γ0 ∈ [300, 450]
+  Serviço        conta 22a4a9b354… criada; grupo sorteado: cego
+  Serviço        sorteou Γ0 do cego em custódia; publicou C0=20222acffd… e prova Inicio
+  Serviço        conta 2da15a2adf… criada; grupo sorteado: informado
+  Serviço        C0=2147caec4e… do informado aceito (Γ0 desconhecido do serviço)
+  Fabi           PWA sorteou Γ0=330 no aparelho e provou Γ0 ∈ [300, 450]
+  Serviço        conta 0c45eac277… criada; grupo sorteado: informado
+  Serviço        C0=246d2aea03… do informado aceito (Γ0 desconhecido do serviço)
+  Zeca           PWA sorteou Γ0=300 no aparelho e provou Γ0 ∈ [300, 450]
+
+== Ataques no credenciamento e na presença
+  Ataque         ✓ reutilizar token de inscrição: token de inscrição já utilizado (Sybil)
+
+== P1 (sessão S1, trabalho 1)
+  Serviço        P1 aberta: 18 rotações do QR (30–60 s); ct BFV publicado (≈385 KiB)
+  Ataque         ✓ usar foto de QR vencido: nonce fora da janela de exibição (QR vencido)
+  Ataque         ✓ provar presença com a conta de outra pessoa: [Presenca] sid não corresponde a C_id
+  Ana            leu o QR em t=202s (b_i=0720418db2…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Ana            leu o QR em t=510s (b_i=2121f9aa3a…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Bia            leu o QR em t=317s (b_i=17e5c757fa…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Bia            leu o QR em t=409s (b_i=0e4e270d32…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Carlos         leu o QR em t=283s (b_i=17e5c757fa…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Carlos         leu o QR em t=479s (b_i=08455343e0…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Dani           leu o QR em t=78s (b_i=239872acd7…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Dani           leu o QR em t=430s (b_i=2d36f4c43f…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Fabi           leu o QR em t=125s (b_i=07db3026e7…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Fabi           leu o QR em t=631s (b_i=11891e288a…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Edu            leu o QR em t=88s (b_i=239872acd7…); agente fez EvalAdd(ct, b_i) e devolveu r_i; prova Presenca aceita
+  Edu            leu o QR só na primeira metade e saiu
+
+== Ataques na publicação e na votação
+  Ana            publicou nota como anon-ebad; marca t_k=03b95326cf… + prova Autoria
+  Bia            publicou nota como anon-797a; marca t_k=294fb088d0… + prova Autoria
+  Dani           publicou pergunta como anon-9cca; marca t_k=2ae0d0c055… + prova Autoria
+  Ataque         ✓ publicar com marca de autoria falsa (para depois votar em si): [Autoria] marca de autoria incorreta
+  Ataque         ✓ votar no próprio item: [Voto] auto-voto: votante é o autor do item
+  Ataque         ✓ votar sem ter lido o QR: [Voto] votante não pertence à árvore dos presentes
+  Dani           votou anonimamente em anon-ebad; nullifier=2e658daeb1…
+  Ataque         ✓ votar duas vezes no mesmo item: nullifier repetido (voto duplo)
+  Ana            votou anonimamente em anon-9cca; nullifier=0d1e085c3d…
+  Bia            votou anonimamente em anon-9cca; nullifier=04c676133c…
+  Ana            sinalizou anonimamente em anon-797a; nullifier=123d27c296…
+  Carlos         sinalizou anonimamente em anon-797a; nullifier=1077b57a79…
+  Dani           sinalizou anonimamente em anon-797a; nullifier=05b26fc800…
+  Fabi           sinalizou anonimamente em anon-797a; nullifier=19656fb743…
+  Plateia        a nota de Bia foi sinalizada por 4 de 4 avaliadores (≥ 2/3, mínimo 3)
+  Coordenador    P1: Top 3 projetado: anon-9cca (2 votos)
+  Coordenador    P1 encerrada; votos congelados; raiz dos nullifiers publicada
+  Ana            reivindicou o crédito de curadoria (prova Credito, sem revelar o item)
+  Bia            reivindicou o crédito de curadoria (prova Credito, sem revelar o item)
+  Carlos         reivindicou o crédito de curadoria (prova Credito, sem revelar o item)
+  Dani           reivindicou o crédito de curadoria (prova Credito, sem revelar o item)
+  Fabi           reivindicou o crédito de curadoria (prova Credito, sem revelar o item)
+  Ataque         ✓ reivindicar o crédito de curadoria duas vezes: crédito de curadoria já reivindicado
+
+== Ataques na transição
+  Serviço        P1: β=6; 6 registros publicados (só os hashes são públicos)
+  Ana            aplicou P1: Γ 380 → 394 (prova Transicao; serviço vê só C 1b92864a6b… → 0091ccc13c…)
+  Dani           aplicou P1: Γ 350 → 402 (prova Transicao; serviço vê só C 0217d3d607… → 1c98a59a0e…)
+  Fabi           aplicou P1: Γ 330 → 336 (prova Transicao; serviço vê só C 2147caec4e… → 09492d99f9…)
+  Edu            registro de P1 com pres=0 (saiu no meio); escore 320 → 320
+  Ataque         ✓ apagar a sinalização do próprio registro: [Transicao] registro diferente do publicado pelo serviço
+  Ataque         ✓ declarar um Γ' maior que o da regra: [Transicao] Γ' diferente da regra
+  Ataque         ✓ ignorar o decaimento diário: [Transicao] decaimento incorreto
+  Ataque         ✓ arredondar o decaimento para cima (resto negativo no corpo): [Transicao] resto do decaimento: fora da faixa de 10 bits
+
+== Ataques no rótulo
+  Serviço        virada para o dia 2: registro de decaimento para todas as 7 contas
+  Ana            aplicou dia2: Γ 394 → 330 (prova Transicao; serviço vê só C 0091ccc13c… → 1ed21c98af…)
+  Dani           aplicou dia2: Γ 402 → 337 (prova Transicao; serviço vê só C 1c98a59a0e… → 21b0d0f8be…)
+  Fabi           aplicou dia2: Γ 336 → 281 (prova Transicao; serviço vê só C 09492d99f9… → 2281ca9d12…)
+  Zeca           aplicou dia2: Γ 300 → 251 (prova Transicao; serviço vê só C 246d2aea03… → 1364dd73a3…)
+  Ataque         ✓ pular o registro desfavorável e aplicar só o da virada de dia: transição não usa o próximo registro publicado
+  Ataque         ✓ mostrar reputação boa com o escore anterior à penalidade: commitment desatualizado (registros pendentes)
+  Bia            aplicou P1: Γ 400 → 203 (prova Transicao; serviço vê só C 0659e4654b… → 207272123c…)
+  Bia            aplicou dia2: Γ 203 → 170 (prova Transicao; serviço vê só C 207272123c… → 2030e2fdd3…)
+  Bia            após aplicar tudo: Γ=170 (400 + 6 = 406; metade = 203; decaimento de 16.1%)
+  Ataque         ✓ provar reputação boa com Γ < τ: [Rotulo] Γ < τ (reputação não é boa): fora da faixa de 10 bits
+  Carlos         PWA mostra apenas o rótulo: boa; o aparelho não guarda (Γ, s)
+  Ataque         ✓ cego pede o rótulo repetidamente para sondar o escore: limite de pedidos de rótulo atingido
+
+== Resumo dos ataques
+  ✓              reutilizar token de inscrição
+  ✓              usar foto de QR vencido
+  ✓              provar presença com a conta de outra pessoa
+  ✓              publicar com marca de autoria falsa (para depois votar em si)
+  ✓              votar no próprio item
+  ✓              votar sem ter lido o QR
+  ✓              votar duas vezes no mesmo item
+  ✓              reivindicar o crédito de curadoria duas vezes
+  ✓              saída no meio não conta presença
+  ✓              apagar a sinalização do próprio registro
+  ✓              declarar um Γ' maior que o da regra
+  ✓              ignorar o decaimento diário
+  ✓              arredondar o decaimento para cima (resto negativo no corpo)
+  ✓              pular o registro desfavorável e aplicar só o da virada de dia
+  ✓              mostrar reputação boa com o escore anterior à penalidade
+  ✓              provar reputação boa com Γ < τ
+  ✓              verificador diante de Bia
+  ✓              cego tenta ver o próprio escore
+  ✓              cego pede o rótulo repetidamente para sondar o escore
+
+RESULTADO: todas as conferências passaram

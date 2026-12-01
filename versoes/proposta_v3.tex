@@ -1,0 +1,348 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{3em}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\pos}{\mathrm{Poseidon}}
+
+\title{\textbf{ShadowNotes}: anotações e perguntas anônimas com reputação privada\\[2pt]
+\large Proposta consolidada: piloto no PGCOMP e Salão de Ferramentas do SBRC}
+\author{Antonio Mateus de Sousa\\\small PGCOMP/UFBA}
+\date{Novembro de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Objetivo e premissa}
+
+Demonstrar, com uma aplicação prática, a viabilidade da \textbf{Instância~A} (reputação anônima verificável) da arquitetura de seis camadas proposta na tese: o escore de cada participante é atualizado de forma verificável e, a terceiros, prova-se apenas um predicado sobre ele, sem revelar o valor.
+
+O trabalho tem duas etapas:
+\begin{enumerate}
+  \item \textbf{Piloto} em seminários do PGCOMP/UFBA, em escala menor, para medir custos, calibrar parâmetros e coletar os primeiros dados de comportamento.
+  \item \textbf{Cenário maior} no SBRC: ferramenta no Salão de Ferramentas (código-fonte e artigo de oito páginas) e experimento com os participantes do evento.
+\end{enumerate}
+
+\paragraph{Premissa.} A camada de ancoragem (Camada~1) é um \textbf{serviço confiável}, seja um servidor ou um serviço descentralizado considerado seguro. Ele guarda \textit{commitments}, resultados e listas de \textit{nullifiers}, verifica provas e não vaza o que sabe. Como garantir isso está fora do escopo. Todas as afirmações de privacidade deste documento valem \textbf{em relação ao público, aos apresentadores e aos demais participantes}. O que o próprio serviço vê está declarado na Seção~\ref{sec:privacidade}.
+
+\section{A aplicação}
+
+Uma sessão técnica reúne $K$ trabalhos apresentados em sequência, sob um coordenador. O ShadowNotes é uma aplicação web progressiva (PWA) que transforma cada apresentação numa rede social efêmera:
+\begin{itemize}
+  \item \textbf{Anotações:} durante a apresentação, os presentes registram resumos, comentários e referências.
+  \item \textbf{Perguntas anônimas:} os presentes enviam perguntas ao apresentador sem revelar a autoria. Nos minutos finais, o coordenador projeta as $N$ perguntas mais votadas (por exemplo, $N = 3$). Isso reduz a inibição de quem não pergunta ao microfone.
+  \item \textbf{Curadoria:} os presentes votam nas melhores anotações e perguntas, um voto por item, sem que ninguém saiba quem votou em quê.
+  \item \textbf{Presença:} só quem prova estar na sala, lendo um QR rotativo, pode publicar e votar.
+  \item \textbf{Reputação:} os votos recebidos alimentam um escore privado. Para fora existe apenas um \textbf{rótulo binário}: reputação \textbf{boa} ($\Gamma \geq \tau$) ou \textbf{ruim}. O rótulo vaza um único bit e basta para as decisões da aplicação: peso de voto e acesso a benefícios.
+\end{itemize}
+Como subproduto, as anotações e perguntas mais votadas formam um resumo coletivo de cada sessão.
+
+\section{Dois grupos: informados e cegos}
+\label{sec:grupos}
+
+No credenciamento, cada participante é sorteado, com probabilidade $1/2$, para um de dois grupos:
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.2cm}LL@{}}
+\toprule
+ & \textbf{Informados (custódia própria)} & \textbf{Cegos (custódia delegada)}\\
+\midrule
+Quem guarda $(\Gamma, s)$ & O aparelho do participante & O serviço confiável\\
+O que o participante vê & Escore numérico e rótulo & Apenas o próprio rótulo\\
+Escore inicial $\Gamma_0$ & Sorteado no aparelho; conhecido só pelo titular & Sorteado pelo serviço e oculto do titular\\
+Provas de transição e rótulo & Geradas no aparelho & Geradas pelo serviço\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+A cegueira é \textbf{criptográfica, não apenas de interface}. Quem gera uma prova precisa conhecer o escore, de modo que um participante que guardasse o próprio escore poderia sempre lê-lo do armazenamento do aparelho. Por isso, para os cegos, o escore fica com o serviço. As provas geradas pelo serviço são as mesmas dos informados e são publicadas, de modo que qualquer auditor verifica que o serviço aplicou a regra corretamente.
+
+O escore inicial é sorteado para todos numa faixa logo acima do limiar (por exemplo, entre $\tau$ e $\tau + 150$ na escala de 0 a 1000). Um cego sabe que começou com reputação boa, mas não sabe com que folga. O grupo não aparece no pseudônimo nem nas anotações, para não influenciar os votantes. Durante o evento o PWA mostra apenas a \textbf{ordenação} dos itens. As contagens exatas de votos são publicadas no encerramento, para que um cego não reconstrua o escore. Nesse momento, todos os cegos recebem seus escores.
+
+O cenário serve a três propósitos:
+\begin{enumerate}
+  \item \textbf{Ataque \textit{on-off}.} Nos experimentos do ShadowRep, os nós \textit{on-off} deixavam de cooperar ao atingir $\Gamma \geq 0{,}6$, estratégia que exige conhecer a própria folga. O experimento verifica, com pessoas, se ocultar o escore do titular reduz esse comportamento.
+  \item \textbf{Efeito da visibilidade.} Conhecer a própria reputação muda a quantidade e a qualidade das contribuições?
+  \item \textbf{Arquitetura.} A Instância~A funciona com custódia própria e delegada usando os mesmos circuitos.
+\end{enumerate}
+
+\section{Fluxo}
+
+\subsection{Credenciamento}
+No balcão, a organização confere o crachá e entrega um \textbf{token de inscrição de uso único}, que não está associado ao nome. Com ele, o PWA gera no aparelho o segredo $sid$ e registra no serviço apenas $C_{id} = \pos(sid)$. Isso limita cada pessoa a uma identidade (contra Sybil) sem que o serviço ligue $C_{id}$ ao nome. O sorteio do grupo acontece nesse momento, e o participante assina o termo de consentimento. Em seguida, o escore inicial é sorteado: pelo PWA, no caso dos informados, e pelo serviço, no caso dos cegos. Quem sorteia publica $C_0 = \pos(\Gamma_0, s_0)$ e uma prova (circuito Início) de que $\Gamma_0$ está na faixa permitida. Os artefatos dos circuitos (\texttt{.wasm} e \texttt{.zkey}) são baixados do zkPaaS e ficam no aparelho.
+
+\subsection{Prova de presença com QR rotativo}
+\label{sec:presenca}
+O projetor exibe um QR com um nonce $b_i$ que muda em \textbf{intervalos de duração aleatória} (por exemplo, entre 30 e 60~s). O serviço só aceita a prova dentro da janela de exibição de $b_i$. Na primeira leitura aceita em uma apresentação, insere $C_{id}$ na árvore de Merkle dos \textbf{aptos a votar} naquela apresentação. Para medir o custo da Camada~3 (Seção~\ref{sec:camada3}), há duas variantes:
+
+\begin{itemize}
+  \item \textbf{B0 (sem FHE):} o PWA prova que conhece $sid$ tal que $\pos(sid) = C_{id}$ e envia a prova junto com $b_i$.
+  \item \textbf{B1 (PoE-FHE do bbyor):} no início de cada apresentação, o nó da sessão cifra um valor aleatório com BFV ($ct$, cerca de 385~KiB, baixado uma vez por apresentação). A cada rotação, ele registra $h_i = \pos(r_i, b_i)$, com $r_i = H(ct \boxplus b_i)$. O agente do participante calcula $r_i = H(\mathrm{EvalAdd}(ct, b_i))$ com OpenFHE e o PWA prova, além do conhecimento de $sid$, que conhece $r_i$ com $\pos(r_i, b_i) = h_i$.
+\end{itemize}
+
+Nas duas variantes, a garantia de presença vem do frescor de $b_i$. A variante B1 não torna a presença mais segura. Ela demonstra a integração da computação confidencial no fluxo e permite medir quanto essa camada custa em tráfego, latência e infraestrutura. A política pode exigir provas em duas ou mais rotações para caracterizar permanência na sala.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=3pt, align=center, minimum height=1.25cm, text width=3.1cm, font=\small},
+  arr/.style={-{Latex[length=2mm]}, thick},
+  lbl/.style={font=\scriptsize, align=center}]
+\node[box, fill=blue!6]   (tela)   {Projetor\\QR com $b_i$ rotativo};
+\node[box, fill=green!8, right=2.3cm of tela] (pwa) {PWA (celular)\\segredos e provas ZK};
+\node[box, fill=orange!10, right=2.3cm of pwa] (agente) {Agente do participante\\OpenFHE (só em B1)};
+\node[box, fill=gray!10, below=1.6cm of tela] (sessao) {Nó da sessão\\gera $b_i$\\(e $ct$, $h_i$ em B1)};
+\node[box, fill=gray!10, below=1.6cm of pwa] (servico) {Serviço confiável\\(Camada 1)};
+\node[box, fill=purple!8, below=1.6cm of agente] (zk) {zkPaaS\\circuitos e chaves};
+\draw[arr] (sessao) -- node[lbl, left]{$b_i$} (tela);
+\draw[arr] (tela) -- node[lbl, above]{leitura do QR} (pwa);
+\draw[arr] ([yshift=5pt]pwa.east) -- node[lbl, above]{$b_i$} ([yshift=5pt]agente.west);
+\draw[arr] ([yshift=-5pt]agente.west) -- node[lbl, below]{$r_i$} ([yshift=-5pt]pwa.east);
+\draw[arr] (sessao) -- node[lbl, above]{$b_i$ / $h_i$} (servico);
+\draw[arr] (pwa) -- node[lbl, right]{provas} (servico);
+\draw[arr] (zk) -- node[lbl, above]{chave de\\verificação} (servico);
+\draw[arr] (zk.north west) -- node[lbl, above, sloped]{wasm/zkey} (pwa.south east);
+\draw[arr] (sessao.south) -- ++(0,-0.5) -| node[lbl, below, pos=0.25]{$ct$ (B1, uma vez por apresentação)} ([xshift=0.5cm]zk.east) |- (agente.east);
+\end{tikzpicture}
+\caption{Componentes da prova de presença. O agente e o $ct$ existem apenas na variante B1.}
+\end{figure}
+
+\subsection{Publicação, perguntas e votos}
+Os presentes publicam anotações e perguntas sob um pseudônimo válido só naquela sessão. Cada item $k$ leva uma marca de autoria $t_k = \pos(sid, k)$, cuja correção o autor prova ao publicar. Como $k$ muda a cada item, as marcas de uma mesma pessoa não podem ser ligadas entre si.
+
+Cada voto é uma prova no estilo do Semaphore. O votante prova que pertence à árvore dos aptos a votar e publica o \textit{nullifier} $\pos(sid, \pos(S, k))$, que impede votar duas vezes no mesmo item. Ele também prova que $\pos(sid_{\text{votante}}, k) \neq t_k$, o que impede votar em si mesmo sem revelar quem é o autor. Itens sinalizados como abusivos por pelo menos $2/3$ de quem os avaliou, com um mínimo de $q$ avaliações, são ocultados.
+
+\subsection{Ciclo de cada apresentação}
+\label{sec:ciclo}
+A reputação é atualizada ao \textbf{fim de cada apresentação de trabalho}, quando o coordenador a encerra no painel. Cada apresentação $p$ de uma sessão passa por três estados:
+\begin{enumerate}
+  \item \textbf{Aberta.} O coordenador inicia a apresentação $p$. O QR passa a rotacionar com nonces de $p$, e o serviço aceita provas de presença, anotações, perguntas e votos ligados a $p$.
+  \item \textbf{Perguntas.} Nos minutos finais, o coordenador congela as perguntas de $p$ e projeta as $N$ mais votadas, que o apresentador responde.
+  \item \textbf{Encerrada.} O coordenador encerra $p$, e o serviço executa, nesta ordem:
+  \begin{enumerate}[label=(\alph*)]
+    \item congela os votos e as sinalizações de $p$;
+    \item publica a raiz da árvore com os \textit{nullifiers} de voto de $p$;
+    \item abre uma \textbf{janela curta de crédito}, em que cada PWA que votou prova, sem revelar em qual item, que um daqueles \textit{nullifiers} é seu;
+    \item monta, para cada conta que esteve na sessão, o \textbf{registro de $p$} e publica o hash;
+    \item recebe as transições.
+  \end{enumerate}
+\end{enumerate}
+
+O registro de $p$ contém:
+\begin{itemize}
+  \item se a conta esteve presente em $p$;
+  \item se a conta obteve o crédito de curadoria em $p$;
+  \item para cada item seu em $p$ (no máximo $M$, por exemplo $M = 4$): votos $\alpha_j$, se entrou no Top~$N$ e se foi sinalizado;
+  \item o número $\beta_p$ de pessoas \textbf{aptas a votar} em $p$, isto é, com ao menos uma leitura aceita do QR. Não se usa o número de presentes plenos porque quem leu o QR uma única vez também pode votar. Com os presentes plenos, um item poderia ter $\alpha_j > \beta_p$ e a transição ficaria impossível de provar.
+\end{itemize}
+
+\paragraph{Virada de dia.} O decaimento não depende de comparecer. Na virada de cada dia (de cada encontro, no piloto), o serviço publica para \textbf{todas} as contas um registro de decaimento, que só aplica o fator $(1 - \lambda)$. Se o decaimento viajasse nos registros das apresentações, quem não comparecesse nunca receberia registro e manteria a reputação boa indefinidamente.
+
+\paragraph{Presença por apresentação.} Para contar como presente em $p$, o participante precisa de provas de presença em pelo menos duas rotações de $p$: uma na primeira metade e outra na segunda. Assim, ler o QR no início e sair no meio da apresentação não conta. Quem esteve em $p-1$ e não tem provas em $p$ \textbf{saiu da sessão} antes de $p$. É esse evento que o experimento mede (Seção~\ref{sec:experimento}).
+
+\paragraph{Transição.} Ao receber a notificação de encerramento, quem guarda a abertura de $C = \pos(\Gamma, s)$ gera a prova de que o novo \textit{commitment} abre para $\Gamma' = \mathrm{update}(\Gamma, \text{registro de } p)$. Quem guarda é o PWA, no caso dos informados, e o serviço, no caso dos cegos. O PWA faz isso automaticamente. Se o aparelho estiver desligado, ele aplica depois os registros pendentes, em ordem, uma prova por registro. A transição é \textbf{obrigatória}: provas de rótulo só valem sobre o \textit{commitment} que já incorpora todos os registros publicados para a conta, então deixar de aplicar um registro desfavorável não traz vantagem.
+
+\paragraph{Rótulo.} Para mostrar reputação boa, prova-se que o \textit{commitment} corrente abre para $\Gamma \geq \tau$, amarrado a um desafio do verificador para impedir reaproveitar a prova. A reputação ruim não tem prova: é a ausência da prova de reputação boa. Um cego vê o próprio rótulo mudar logo após o encerramento de cada apresentação, mas nunca o número.
+
+\section{Regra de reputação}
+\label{sec:regra}
+
+O escore é um inteiro na escala de 0 a 1000, como no \texttt{ReputationMath} do bbyor. Ao encerramento de cada apresentação $p$:
+\begin{align*}
+\Gamma_a &= \lfloor \Gamma\cdot(1 - \lambda\, d) \rfloor && \text{(decaimento proporcional)}\\
+\Gamma_b &= \Gamma_a + \pi\cdot\mathit{pres}_p + c\cdot\mathit{voto}_p + \textstyle\sum_{j} \lfloor \delta\,\alpha_j/\beta_p \rfloor + b_{top}\cdot n_{top} && \text{(ganhos em } p)\\
+\Gamma' &= \min\big(1000,\ \Gamma_b'\big), \quad \Gamma_b' = \begin{cases}\lfloor \rho\,\Gamma_b \rfloor & \text{se houve item sinalizado}\\ \Gamma_b & \text{caso contrário}\end{cases} && \text{(penalidade)}
+\end{align*}
+em que $d = 1$ apenas no registro de virada de dia e $d = 0$ nos registros de apresentação, $\mathit{pres}_p, \mathit{voto}_p \in \{0,1\}$ indicam presença e crédito de curadoria em $p$, a soma percorre os itens do participante em $p$ e $n_{top}$ é o número de perguntas dele no Top~$N$ de $p$. Itens sinalizados não rendem ganho. O crédito de curadoria vale no máximo uma vez por apresentação, independentemente de quantos votos a pessoa deu, de modo que votar a esmo não compensa. Sem presença em $p$ não há como publicar nem votar em $p$; o registro de quem saiu traz apenas zeros, e o escore só volta a mudar no próximo trabalho a que a pessoa assistir ou na virada de dia.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Parâmetro} & \textbf{Valor inicial} & \textbf{Papel}\\
+\midrule
+$\tau$ & 300 & limiar do rótulo boa/ruim\\
+$\Gamma_0$ & sorteado em $[300, 450]$ & folga inicial desconhecida pelos cegos\\
+$\pi$ & 3 & crédito por apresentação assistida\\
+$c$ & 3 & crédito de curadoria por apresentação\\
+$\delta$ & 50 & ganho de um item aprovado por todos os presentes\\
+$b_{top}$ & 30 & bônus por pergunta no Top~$N$\\
+$\lambda$ & $G/(\bar\Gamma_0 + G)$ & fração perdida por virada de dia\\
+$\rho$ & $1/2$ & penalidade por item sinalizado\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+O decaimento é \textbf{proporcional ao escore}: cada virada de dia retira a mesma fração $\lambda$ de todos. Um decaimento fixo seria injusto com quem sorteou um escore inicial baixo. Sem atividade, quem começou com 300 perderia 72 pontos (24\%), e quem começou com 450 perderia os mesmos 72 (16\%). Com $\lambda = 16{,}1\%$, os dois perdem a mesma fração: 300 cai para 251 e 450 cai para 377.
+
+O valor de $\lambda$ é amarrado à programação. Seja $G = (\pi + c)\cdot P_{dia}$ o ganho diário de quem assiste e vota em todas as $P_{dia}$ apresentações do dia, e $\bar\Gamma_0 = 375$ o meio da faixa inicial. Escolhe-se $\lambda$ tal que $(\bar\Gamma_0 + G)(1 - \lambda) = \bar\Gamma_0$, isto é, $\lambda = G/(\bar\Gamma_0 + G)$. No SBRC, com três sessões de quatro trabalhos, $G = 72$ e $\lambda = 16{,}1\%$. No piloto, os encontros são semanais: o decaimento é aplicado a cada encontro e, com uma sessão de quatro trabalhos, $G = 24$ e $\lambda = 6{,}0\%$. Com essa escolha:
+\begin{itemize}
+  \item quem assiste e vota em \textbf{todas} as apresentações converge para $\bar\Gamma_0$: em três dias, quem começou com 300 sobe para 330 e quem começou com 450 desce para 418. A vantagem do sorteio inicial diminui com o tempo;
+  \item \textbf{sair no meio} custa $\pi + c = 6$ por apresentação perdida, além das oportunidades de anotar e perguntar;
+  \item quem não comparece cai para reputação ruim em um a três dias;
+  \item \textbf{subir} exige contribuições bem avaliadas: uma pergunta votada por 40\% da sala e escolhida para o Top~$N$ rende $20 + 30 = 50$.
+\end{itemize}
+O piloto serve para \textbf{calibrar} esses valores.
+
+A versão anterior previa um bônus por conexões de amizade. Ele foi retirado: premiava justamente os anéis de conluio, exigia coletar o grafo social e não tinha como verificar as relações.
+
+\section{Circuitos}
+
+Todos os circuitos são escritos em Circom, publicados no zkPaaS e provados com snarkjs, no aparelho ou no serviço (cegos). Os números de restrições e os tempos de prova serão \textbf{medidos}. O limite atual do zkPaaS é de $2^{14}$ restrições.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.1cm}p{4.0cm}L@{}}
+\toprule
+\textbf{Circuito} & \textbf{Entradas públicas} & \textbf{O que prova}\\
+\midrule
+Início & $C_0$, faixa de $\Gamma_0$ & conhece $(\Gamma_0, s_0)$ que abre $C_0$, com $\Gamma_0 \in [300, 450]$\\
+Presença & $C_{id}$, $b_i$ (B0) ou $h_i$ (B1) & conhece $sid$ com $\pos(sid) = C_{id}$; em B1, também $r_i$ com $\pos(r_i, b_i) = h_i$\\
+Autoria & $C_{id}$, $k$, $t_k$ & $t_k = \pos(sid, k)$ para o mesmo $sid$ de $C_{id}$\\
+Voto & raiz dos aptos, $k$, $t_k$, \textit{nullifier} & pertencimento à árvore; \textit{nullifier} correto; $\pos(sid, k) \neq t_k$ (via inverso: $(x - t_k)\cdot inv = 1$)\\
+Crédito & raiz dos \textit{nullifiers} da apresentação, \textit{nullifier} de crédito & conhece $sid$ e um item $k$ cujo \textit{nullifier} de voto está na árvore, sem revelar $k$\\
+Transição & $C_e$, $C_{e+1}$, hash do registro, parâmetros & a regra da Seção~\ref{sec:regra} para um registro de apresentação, com o ganho calculado dentro do circuito a partir de $\alpha_j, \beta_p$ amarrados ao hash; tamanho fixo de $M$ itens, completando com zeros\\
+Rótulo & $C_e$, $\tau$, desafio do verificador & conhece $(\Gamma, s)$ que abre $C_e$ e $\Gamma \geq \tau$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Cuidados de corretude que a especificação anterior não tratava:
+\begin{itemize}
+  \item \textbf{Ganho amarrado ao registro.} A transição não aceita o ganho como entrada livre: recalcula-o a partir dos resultados cujo hash o serviço publicou.
+  \item \textbf{Transição separada do rótulo.} Quem cai para reputação ruim continua podendo atualizar o escore, e é obrigado a fazê-lo.
+  \item \textbf{Divisão inteira.} $q = \lfloor \delta\alpha/\beta_p \rfloor$ é provado por $q\beta_p \leq \delta\alpha < (q+1)\beta_p$.
+  \item \textbf{Verificação de faixa.} Toda comparação vem com decomposição em bits (\texttt{Num2Bits} de 10 a 11 bits). Isso evita que um valor negativo, que no corpo finito é um número enorme, passe pela comparação.
+  \item \textbf{Penalidade e limites.} $\lfloor \Gamma/2 \rfloor$ é provado por decomposição em bits, e o decaimento $\lfloor \Gamma(1000 - \lambda_{\text{‰}})/1000 \rfloor$ é provado como uma divisão inteira com resto em $[0, 1000)$, e o teto 1000 também é restrição do circuito.
+  \item \textbf{Autoria não exposta.} O voto usa a marca por item $t_k$, e não o \textit{commitment} de identidade do autor, que ligaria todos os seus itens.
+\end{itemize}
+
+\section{Privacidade}
+\label{sec:privacidade}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}p{4.6cm}LL@{}}
+\toprule
+\textbf{Informação} & \textbf{Público, apresentador e colegas} & \textbf{Serviço confiável}\\
+\midrule
+Nome real & Não & Não (token de uso único)\\
+Segredo $sid$ & Não & Não\\
+Escore $\Gamma$ & Não & Dos cegos, exato. Dos informados, a menos de $\Gamma_0$ (ver abaixo)\\
+Rótulo boa/ruim & Só o verificador que pede a prova & Só dos cegos\\
+Grupo (informado ou cego) & Não & Sim\\
+Autoria de anotações e perguntas & Não & Sim (necessária para creditar o autor)\\
+Quem votou em qual item & Não & Não\\
+Se uma conta votou numa apresentação & Não & Sim, se pedir o crédito de curadoria\\
+Presença em cada apresentação & Só o pseudônimo da sessão & Sim\\
+Contagem exata de votos & Só no encerramento & Sim\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Escore dos informados.} O serviço não guarda o escore dos informados, mas monta todos os registros que eles aplicam. Por isso, consegue acompanhar a evolução do escore a menos do valor inicial, que foi sorteado no aparelho e que ele não conhece. Como $\Gamma_0$ é sorteado entre 300 e 450, o serviço conhece o escore de um informado com incerteza de $\pm 75$ pontos. O decaimento proporcional e a penalidade pela metade reduzem essa incerteza ao longo do evento. Sob a premissa de serviço confiável, isso é aceitável. Esconder do serviço também o valor exato exigiria que ele não visse os registros individuais, o que leva à extensão descrita a seguir.
+
+Retirar do serviço o conhecimento da autoria é possível, mas exige provar na transição a posse de cada item sem revelá-lo e impedir a omissão de itens sinalizados, com provas de não pertencimento. Isso fica como extensão futura.
+
+\section{Medição da complexidade da Camada~3}
+\label{sec:camada3}
+
+Em vez de decidir de antemão se a computação confidencial entra ou não, o piloto mede o custo das variantes B0 e B1 lado a lado:
+\begin{itemize}
+  \item \textbf{tráfego:} $ct$ por participante e por apresentação, no Wi-Fi do evento;
+  \item \textbf{latência:} da leitura do QR à confirmação de presença (mediana e p95), por variante e por faixa de aparelho;
+  \item \textbf{infraestrutura:} CPU e memória por agente ACA-Py e nó bbyor. Em B1, cada participante tem um agente no servidor, e a medição permite projetar o custo para o número de participantes do SBRC;
+  \item \textbf{taxa de falha:} provas fora da janela de exibição de $b_i$;
+  \item \textbf{transições:} tempo entre o encerramento de uma apresentação e a aceitação de todas as transições, incluindo as dos cegos, que o serviço gera em lote.
+\end{itemize}
+Esse resultado alimenta diretamente a tese, porque quantifica o preço de incluir a camada que preenche a lacuna do ToIP. Os mesmos dados de custo são coletados para os circuitos: restrições, tamanho dos artefatos, tempo de prova em aparelhos de faixas diferentes e tempo de verificação.
+
+\section{Desenho experimental}
+\label{sec:experimento}
+
+Como o ciclo é por apresentação, o serviço registra, para cada trabalho, quantas pessoas estavam presentes, quantas perguntas foram feitas e votadas e quem deixou a sessão antes dele. As duas medidas centrais são:
+\begin{itemize}
+  \item \textbf{perguntas por apresentação:} número de perguntas enviadas e votadas em cada trabalho, em função da posição do trabalho na sessão, de $\beta_p$ e do grupo;
+  \item \textbf{permanência na sessão:} fração dos presentes no primeiro trabalho que ainda estão presentes no $i$-ésimo, para $i = 1, \dots, K$, e o momento de cada saída.
+\end{itemize}
+
+
+\paragraph{Piloto (seminários do PGCOMP).} Com dezenas de participantes, a amostra não permite testes estatísticos sobre comportamento. Os objetivos do piloto são:
+\begin{enumerate}
+  \item medir viabilidade e custos (Seção~\ref{sec:camada3});
+  \item calibrar os parâmetros da Seção~\ref{sec:regra};
+  \item avaliar a usabilidade;
+  \item coletar dados descritivos dos dois grupos, para estimar tamanhos de efeito e dimensionar o experimento no SBRC.
+\end{enumerate}
+Para avaliar as perguntas anônimas, sessões com e sem a ferramenta são alternadas e o número de perguntas por apresentação é contado nas duas condições.
+
+\paragraph{SBRC.} Com a regra calibrada, as hipóteses são testadas:
+\begin{itemize}
+  \item \textbf{H1 (\textit{on-off}).} Informados com folga $\Gamma - \tau$ grande saem da sessão mais cedo e contribuem menos; cegos não. Medidas: probabilidade de sair antes do trabalho $i$ e taxa de contribuições por apresentação, ambas em função da folga no momento, comparadas entre os grupos.
+  \item \textbf{H2 (perguntas anônimas).} Apresentações com a ferramenta recebem mais perguntas que apresentações só com microfone, inclusive nos últimos trabalhos da sessão.
+  \item \textbf{H3 (viabilidade).} A prova no aparelho termina em tempo aceitável para a interação na sala. O alvo será fixado a partir do piloto.
+\end{itemize}
+
+\paragraph{Ética.} Por envolver pessoas e publicação de dados, o projeto será submetido ao Comitê de Ética em Pesquisa pela Plataforma Brasil, com termo de consentimento, \textbf{antes do piloto}. Os dados coletados são agregados por grupo e não contêm identificação.
+
+\paragraph{Teste de mesa.} Um simulador da jornada criptográfica, com os circuitos escritos como restrições sobre o corpo e a criptografia emulada, reproduz os exemplos desta proposta e barra 19 ataques e casos-limite. As quatro correções desta versão (registro diário para todas as contas, $\beta_p$ dos aptos a votar, circuito Início e janela de crédito) vieram dele.
+
+\section{Ameaças e mitigações}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.1cm}L>{\raggedright\arraybackslash}p{3.3cm}@{}}
+\toprule
+\textbf{Ameaça} & \textbf{Mitigação} & \textbf{Risco residual}\\
+\midrule
+Identidades falsas (Sybil) & Token de uso único entregue no balcão & Baixo\\
+Voto duplo & \textit{Nullifier} por item & Baixo\\
+Voto em si mesmo & Marca por item $t_k$ no circuito de voto & Baixo\\
+Anel de amigos & Normalização por $\beta$; sem bônus de grafo social & Médio em salas pequenas (medido no piloto)\\
+\textit{On-off} & Cegos, $\Gamma_0$ oculto, penalidade multiplicativa & Objeto da H1\\
+Omissão de transição & Transição obrigatória; rótulo só vale sobre o \textit{commitment} que incorpora todos os registros & Baixo\\
+Faltar para escapar do decaimento & Registro de virada de dia publicado para todas as contas & Baixo\\
+Escore forjado & Ganho calculado no circuito a partir do registro publicado & Baixo\\
+Abuso sob anonimato & Quórum de $2/3$ com mínimo $q$; penalidade $\rho$ & Médio\\
+Repasse do QR & Rotação em intervalos aleatórios; janela de aceitação & Médio\\
+Saída não detectada ou falsa & Duas provas por apresentação, uma em cada metade; ausência de prova pode ser bateria ou esquecimento & Médio (lembrete no PWA)\\
+Cego descobre o rótulo & Limite de frequência de provas por conta & Médio\\
+Comprometimento do serviço & Fora do escopo (premissa) & ---\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Papel de cada ferramenta}
+
+\begin{itemize}
+  \item \textbf{bbyor:} nó da sessão, esquema FHE e agentes ACA-Py, usados na variante B1; a apresentação faz o papel da rodada.
+  \item \textbf{zkPaaS:} compila e publica os sete circuitos. Ajuste previsto: artefatos públicos por circuito, como já ocorre com a chave de verificação, para que o PWA não carregue uma chave de API. A rota de prova no servidor não é usada para circuitos com entradas privadas.
+  \item \textbf{PWA:} carteira dos informados, provas no aparelho e interface (feed, perguntas, votação, Top~$N$, rótulo).
+  \item \textbf{Serviço confiável:} listas de presença, \textit{nullifiers}, registros por apresentação, custódia e provas dos cegos.
+\end{itemize}
+
+\section{Próximos passos}
+
+\begin{enumerate}
+  \item Submeter o projeto ao CEP, em paralelo com o restante, porque a tramitação é longa.
+  \item Especificar e testar os sete circuitos no zkPaaS, medindo restrições e tempos de prova.
+  \item Implementar o PWA e o serviço, com as variantes B0 e B1 de presença.
+  \item Conduzir o piloto no PGCOMP: custos, calibração, usabilidade e dados descritivos.
+  \item Ajustar a regra e o desenho experimental e preparar a ferramenta e o artigo para o SBRC.
+\end{enumerate}
+
+\end{document}
